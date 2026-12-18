@@ -88,3 +88,38 @@ test("sign colour selector updates settings and 3D side matches the face",()=>{
     if(prev===undefined) delete globalThis.document; else globalThis.document=prev;
   }
 });
+
+test("user-controlled arrow-to-city clearance is in x and resizes the sign",()=>{
+  const rows=[{id:"a",arrowCode:"501",arabic:"مدينة الكويت",english:"KUWAIT CITY",routeNumber:""},
+    {id:"b",arrowCode:"506",arabic:"",english:"SALMIYA",routeNumber:""}];
+  const original=generateSignLayout(rows,defaultSettings);
+  for(const factor of [0,0.75,1,1.2,1.3,2.375]){
+    const l=generateSignLayout(rows,{...defaultSettings,arrowCitySpacingX:factor});
+    near(l.arrowCitySpacingX,factor);
+    near(l.widthX,original.widthX+factor-1);
+    near(l.heightX,original.heightX);
+    for(const id of ["a","b"]){
+      const a=l.elements.find(e=>e.id===id+"-arrow");
+      const legends=l.elements.filter(e=>e.type==="text"&&e.id.startsWith(id+"-"));
+      near(Math.min(...legends.map(t=>t.xX))-(a.xX+a.widthX),factor);
+    }
+  }
+});
+test("spacing accepts a decimal field value and leaves route-only rows unchanged",()=>{
+  const inputs={};
+  const root={querySelector(sel){return inputs[sel]??={addEventListener(type,fn){this[type]=fn;}};},querySelectorAll(){return [];}};
+  let patch;
+  renderInputs(root,{settings:defaultSettings,destinations:[]},{updateSettings(p){patch=p;},addDestination(){}});
+  assert.match(root.innerHTML,/Spacing between Arrows and City Name \(x\)/);
+  assert.match(root.innerHTML,/id="arrow-city-spacing" type="number" min="0" step="any" value="1"/);
+  inputs["#arrow-city-spacing"].change({target:{value:"1.35"}});
+  assert.deepEqual(patch,{arrowCitySpacingX:1.35});
+  const invalid={value:"-1"};
+  inputs["#arrow-city-spacing"].change({target:invalid});
+  assert.equal(Number(invalid.value),1);
+  const rows=[{id:"route",arrowCode:"501",arabic:"",english:"",routeNumber:"40"}];
+  const a=generateSignLayout(rows,defaultSettings);
+  const b=generateSignLayout(rows,{...defaultSettings,arrowCitySpacingX:2.5});
+  near(a.widthX,b.widthX);
+  assert.deepEqual(a.elements,b.elements);
+});

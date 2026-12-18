@@ -8,6 +8,8 @@ import { measureLegend } from "./textMeasure.js";
 export function generateSignLayout(destinations,settings){
   const requested=Number(settings.xHeightMM);
   const xHeightMM=Number.isFinite(requested)&&requested>0?requested:1;
+  const requestedGap=Number(settings.arrowCitySpacingX ?? S.textToArrowSpacingX);
+  const arrowCitySpacingX=Number.isFinite(requestedGap)&&requestedGap>=0&&settings.arrowCitySpacingX!==""?requestedGap:S.textToArrowSpacingX;
   const marginX=S.borderWidthX+S.verticalBorderSpacingX;
   const marginY=S.borderWidthX+S.horizontalBorderSpacingX;
   const raisedDepthX=Math.max(0,Number(settings.raisedDepthX)||0);
@@ -39,7 +41,9 @@ export function generateSignLayout(destinations,settings){
   const arrowZoneX=Math.max(0,...rows.map(row=>row.size.widthX));
   for(const row of rows){
     const hasText=row.legends.length>0;
-    row.widthX=hasText||row.routeWidthX?arrowZoneX+S.textToArrowSpacingX:arrowZoneX;
+    // The manual standard is still used for route-only rows without a city name.
+    row.arrowGapX=hasText?arrowCitySpacingX:S.textToArrowSpacingX;
+    row.widthX=hasText||row.routeWidthX?arrowZoneX+row.arrowGapX:arrowZoneX;
     if(hasText) row.widthX+=row.textWidthX;
     if(row.routeWidthX) row.widthX+=(hasText?S.textToNumeralSpacingX:0)+row.routeWidthX;
   }
@@ -49,7 +53,7 @@ export function generateSignLayout(destinations,settings){
   let yX=marginY;
   for(const row of rows){
     const {destination,arrow,size,rowHeightX}=row;
-    const textX=marginX+arrowZoneX+S.textToArrowSpacingX;
+    const textX=marginX+arrowZoneX+row.arrowGapX;
     elements.push({id:destination.id+"-arrow",type:"arrow",arrowCode:arrow.code,
       xX:marginX+(arrowZoneX-size.widthX),yX:yX+(rowHeightX-size.heightX)/2,
       widthX:size.widthX,heightX:size.heightX,provisional:size.provisional,raisedDepthX});
@@ -69,7 +73,7 @@ export function generateSignLayout(destinations,settings){
     yX+=rowHeightX+S.rowGapX;
   }
   const signColor=getSignColor(settings.signColor);
-  return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
+  return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,arrowCitySpacingX,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
     boardThicknessX,boardThicknessMM:toMM(boardThicknessX,xHeightMM),raisedDepthX,raisedDepthMM:toMM(raisedDepthX,xHeightMM),
     rowHeightX:Math.max(0,...rows.map(row=>row.rowHeightX)),warnings:[...warnings],elements};
 }

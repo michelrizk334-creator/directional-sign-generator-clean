@@ -1,7 +1,10 @@
+import { SIGN_SPACING_RULES_X } from "./letteringRules.js";
+
 export const defaultSettings = {
   xHeightMM: 200,
   layoutType: "4-10",
   signColor: "green",
+  arrowCitySpacingX: SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal,
   boardThicknessX: 0.4,
   raisedDepthX: 0.05
 };

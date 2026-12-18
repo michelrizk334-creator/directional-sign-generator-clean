@@ -1,3 +1,4 @@
+import { SIGN_SPACING_RULES_X } from "../data/letteringRules.js";
 import { kuwaitArrows } from "../data/kuwaitArrows.js";
 import { arrowPreviewSVG } from "./renderArrowPreview.js";
 
@@ -76,6 +77,10 @@ export function renderInputs(root, state, handlers) {
         </select>
       </label>
       <label>
+        Spacing between Arrows and City Name (x)
+        <input id="arrow-city-spacing" type="number" min="0" step="any" value="${state.settings.arrowCitySpacingX ?? SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal}" />
+      </label>
+      <label>
         Board thickness (x)
         <input id="board-thickness" type="number" min="0" step="0.05" value="${state.settings.boardThicknessX}" />
       </label>
@@ -100,6 +105,16 @@ export function renderInputs(root, state, handlers) {
   });
   root.querySelector("#sign-color").addEventListener("change", (event) => {
     handlers.updateSettings({ signColor: event.target.value });
+  });
+  // Commit after the user finishes editing, so decimal values can be typed freely.
+  root.querySelector("#arrow-city-spacing").addEventListener("change", (event) => {
+    const raw = event.target.value;
+    const value = Number(raw);
+    if (raw.trim() !== "" && Number.isFinite(value) && value >= 0) {
+      handlers.updateSettings({ arrowCitySpacingX: value });
+    } else {
+      event.target.value = state.settings.arrowCitySpacingX ?? SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal;
+    }
   });
   root.querySelector("#board-thickness").addEventListener("input", (event) => {
     handlers.updateSettings({ boardThicknessX: Number(event.target.value) });
