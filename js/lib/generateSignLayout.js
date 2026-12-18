@@ -37,18 +37,27 @@ export function generateSignLayout(destinations,settings){
     return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,
       rowHeightX:Math.max(size.heightX,textHeightX,routeHeightX)};
   });
-  // Size each row by its actual content. The selected text-side border
-  // is the horizontal reference, rather than a shared arrow column.
+  // Compute the minimum permissible distance to the text-facing arrow
+  // edge from each text-side border. Then choose the largest requirement
+  // independently for the left-text and right-text groups.
+  const arrowColumns={left:{offsetX:0,hasLegend:false},right:{offsetX:0,hasLegend:false}};
   for(const row of rows){
     const hasText=row.legends.length>0;
+    row.textSide=row.destination.textSide==="left"?"left":"right";
     row.arrowGapX=hasText?arrowCitySpacingX:S.textToArrowSpacingX;
-    row.widthX=row.size.widthX;
-    if(hasText){
-      row.widthX+=row.textWidthX+row.arrowGapX;
-      if(row.routeWidthX) row.widthX+=S.textToArrowSpacingX+row.routeWidthX;
-    }else if(row.routeWidthX){
-      row.widthX+=row.arrowGapX+row.routeWidthX;
-    }
+    const required=hasText?row.textWidthX+row.arrowGapX:row.routeWidthX?row.routeWidthX+row.arrowGapX:0;
+    const column=arrowColumns[row.textSide];
+    column.offsetX=Math.max(column.offsetX,required);
+    if(hasText||row.routeWidthX) column.hasLegend=true;
+  }
+  // Every arrow in a group uses that one shared alignment edge. The widest
+  // actual arrow/route extension then determines the sign width.
+  for(const row of rows){
+    const column=arrowColumns[row.textSide];
+    row.arrowOffsetX=column.offsetX;
+    row.alignToColumn=column.hasLegend;
+    row.widthX=row.arrowOffsetX+row.size.widthX;
+    if(row.legends.length&&row.routeWidthX) row.widthX+=S.textToArrowSpacingX+row.routeWidthX;
   }
   const widthX=Math.max(0,...rows.map(row=>row.widthX))+2*marginX;
   const heightX=rows.reduce((s,row)=>s+row.rowHeightX,0)+Math.max(0,rows.length-1)*S.rowGapX+2*marginY;
@@ -62,7 +71,7 @@ export function generateSignLayout(destinations,settings){
     // Work from the left inner-border clearance in canonical text-left order.
     // Every legend starts at the same x, even with different language widths.
     const textX=marginX;
-    const arrowX=marginX+(hasText?row.textWidthX+row.arrowGapX:row.routeWidthX?row.routeWidthX+row.arrowGapX:0);
+    const arrowX=marginX+row.arrowOffsetX;
     elements.push({id:destination.id+"-arrow",type:"arrow",arrowCode:arrow.code,
       xX:arrowX,yX:yX+(rowHeightX-size.heightX)/2,
       widthX:size.widthX,heightX:size.heightX,provisional:size.provisional,raisedDepthX});
@@ -82,8 +91,9 @@ export function generateSignLayout(destinations,settings){
         baselineX:L.english.baselineToTop,fontSizeX:L.english.uppercaseHeight,raisedDepthX});
     }
     // Mirror coordinates only: right-side words share their right edge.
-    // Arrow-only rows keep the arrow on the side opposite the selected text side.
-    const reflect=hasText||row.routeWidthX?!textOnLeft:textOnLeft;
+    // If a group has a legend, even arrow-only rows use its alignment line.
+    // For an entirely arrow-only group, preserve the opposite-border position.
+    const reflect=row.alignToColumn?!textOnLeft:textOnLeft;
     if(reflect){
       for(let i=rowStartIndex;i<elements.length;i++){
         const e=elements[i];

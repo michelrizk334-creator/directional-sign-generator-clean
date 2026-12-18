@@ -101,7 +101,10 @@ test("user-controlled arrow-to-city clearance is in x and resizes the sign",()=>
     for(const id of ["a","b"]){
       const a=l.elements.find(e=>e.id===id+"-arrow");
       const legends=l.elements.filter(e=>e.type==="text"&&e.id.startsWith(id+"-"));
-      near(Math.min(...legends.map(t=>t.xX))-(a.xX+a.widthX),factor);
+      const clearance=Math.min(...legends.map(t=>t.xX))-(a.xX+a.widthX);
+      assert.ok(clearance>=factor-1e-8);
+      if(id==="a") near(clearance,factor);
+      else assert.ok(clearance>factor);
     }
   }
 });
@@ -130,12 +133,10 @@ test("text side is selectable per destination; opposite arrow keeps its shape an
   const settings={...defaultSettings,arrowCitySpacingX:1.35};
   const original=generateSignLayout(rows,settings);
   const mixed=generateSignLayout([{...rows[0],textSide:"left"},rows[1]],settings);
-  near(mixed.widthX,original.widthX);near(mixed.heightX,original.heightX);
+  near(mixed.heightX,original.heightX);
   for(const e of original.elements){
-    const mirrored=mixed.elements.find(x=>x.id===e.id);
-    const expected=e.id.startsWith("a-")?original.widthX-e.xX-e.widthX:e.xX;
-    near(mirrored.xX,expected);
-    assert.deepEqual({...mirrored,xX:e.xX},e);
+    const positioned=mixed.elements.find(x=>x.id===e.id);
+    assert.deepEqual({...positioned,xX:e.xX},e);
   }
   const arrow=mixed.elements.find(e=>e.id==="a-arrow");
   const texts=mixed.elements.filter(e=>e.type==="text"&&e.id.startsWith("a-"));
@@ -167,8 +168,8 @@ test("all bilingual text blocks align to their chosen sign border",()=>{
       if(row.textSide==="left") near(e.xX,0.75);
       else near(l.widthX-e.xX-e.widthX,0.75);
     }
-    if(row.textSide==="left") near(arrow.xX-Math.max(...texts.map(e=>e.xX+e.widthX)),factor);
-    else near(Math.min(...texts.map(e=>e.xX))-(arrow.xX+arrow.widthX),factor);
+    const clearance=row.textSide==="left"?arrow.xX-Math.max(...texts.map(e=>e.xX+e.widthX)):Math.min(...texts.map(e=>e.xX))-(arrow.xX+arrow.widthX);
+    assert.ok(clearance>=factor-1e-8);
     assert.equal(arrow.arrowCode,row.arrowCode);
   }
   // Overall width is based on the widest complete row, not the widest arrow
@@ -214,5 +215,44 @@ test("English and Arabic visible ink shares exactly the same left or right edge"
     }
   }finally{
     if(prev===undefined)delete globalThis.document;else globalThis.document=prev;
+  }
+});
+
+test("critical arrow fixes the common vertical alignment; all other gaps are at least the requested minimum",()=>{
+  const rows=[
+    {id:"la",arrowCode:"501",arabic:"مدينة الكويت",english:"KUWAIT INTERNATIONAL AIRPORT",routeNumber:"",textSide:"left"},
+    {id:"lb",arrowCode:"511",arabic:"",english:"CITY",routeNumber:"",textSide:"left"},
+    {id:"lc",arrowCode:"506",arabic:"",english:"PARK",routeNumber:"40",textSide:"left"},
+    {id:"ra",arrowCode:"507",arabic:"ماروتا سيتي",english:"MAROTA CITY",routeNumber:"",textSide:"right"},
+    {id:"rb",arrowCode:"510-R",arabic:"",english:"CITY",routeNumber:"",textSide:"right"},
+    {id:"rc",arrowCode:"501",arabic:"",english:"",routeNumber:"",textSide:"right"}
+  ];
+  for(const gap of [0,1,1.35,2.5]){
+    const l=generateSignLayout(rows,{...defaultSettings,xHeightMM:150,arrowCitySpacingX:gap});
+    for(const side of ["left","right"]){
+      const group=rows.filter(r=>r.textSide===side);
+      const coordinates=group.map(row=>{
+        const a=l.elements.find(e=>e.id===row.id+"-arrow");
+        return side==="left"?a.xX:a.xX+a.widthX;
+      });
+      for(const c of coordinates) near(c,coordinates[0]);
+      const clearances=group.filter(row=>row.english||row.arabic).map(row=>{
+        const a=l.elements.find(e=>e.id===row.id+"-arrow");
+        const texts=l.elements.filter(e=>e.id.startsWith(row.id+"-")&&e.type==="text");
+        return side==="left"?a.xX-Math.max(...texts.map(e=>e.xX+e.widthX)):Math.min(...texts.map(e=>e.xX))-(a.xX+a.widthX);
+      });
+      near(Math.min(...clearances),gap);
+      assert.ok(Math.max(...clearances)>gap);
+      for(const row of group){
+        const a=l.elements.find(e=>e.id===row.id+"-arrow");
+        assert.equal(a.arrowCode,row.arrowCode);
+      }
+    }
+    for(const e of l.elements) assert.ok(e.xX>=0.75-1e-8&&e.xX+e.widthX<=l.widthX-0.75+1e-8);
+    const b=l.elements.find(e=>e.id==="lb-arrow");
+    near(b.widthX*150,800);
+    const route=l.elements.find(e=>e.id==="lc-route");
+    const arrow=l.elements.find(e=>e.id==="lc-arrow");
+    near(route.xX-(arrow.xX+arrow.widthX),1);
   }
 });
