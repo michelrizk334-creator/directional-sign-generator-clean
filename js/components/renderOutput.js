@@ -22,5 +22,6 @@ export function renderOutput(root, layout, model) {
         <strong>${model.elementCount}</strong>
       </div>
     </div>
+    ${layout.warnings?.length ? `<p role="status" style="color:#8a5411;font-size:13px;line-height:1.5">${layout.warnings.map(w=>String(w).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")).join("<br>")}</p>` : ""}
   `;
 }

@@ -17,7 +17,7 @@ export const sampleDestinations = [
     id: "dest-2",
     arabic: "السالمية",
     english: "Salmiya",
-    arrowCode: "510",
+    arrowCode: "510-R",
     routeNumber: "30"
   }
 ];

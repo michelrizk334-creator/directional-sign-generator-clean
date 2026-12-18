@@ -1,119 +1,73 @@
 import { getArrowByCode } from "../data/kuwaitArrows.js";
-import { spacingRules, toMM, roundX } from "./spacingRules.js";
-import { measureArabicTextX, measureEnglishTextX } from "./textMeasure.js";
+import { arrowSizeX } from "./arrowGeometry.js";
+import { LETTERING_RULES_X as L } from "../data/letteringRules.js";
+import { spacingRules as S, toMM } from "./spacingRules.js";
+import { measureLegend } from "./textMeasure.js";
 
-export function generateSignLayout(destinations, settings) {
-  const rows = destinations.filter((destination) => {
-    return destination.arabic.trim() || destination.english.trim() || destination.routeNumber.trim();
-  });
-
-  const activeRows = rows.length ? rows : destinations;
-  const xHeightMM = Number(settings.xHeightMM) || 1;
-  const rowHeightX = spacingRules.defaultRowHeightX;
-  const borderX = spacingRules.horizontalBorderSpacingX;
-  const arrowZoneX = 4.2;
-  const textToArrowX = spacingRules.textToArrowSpacingX;
-
-  const measuredRows = activeRows.map((destination) => {
-    const arrow = getArrowByCode(destination.arrowCode);
-    const arabicWidthX = measureArabicTextX(destination.arabic);
-    const englishWidthX = measureEnglishTextX(destination.english);
-    const textWidthX = Math.max(
-      spacingRules.minimumTextBlockWidthX,
-      arabicWidthX,
-      englishWidthX
-    );
-    const routeWidthX = destination.routeNumber.trim() ? spacingRules.routeWidthX : 0;
-    const widthX = arrowZoneX + textToArrowX + textWidthX + (routeWidthX ? spacingRules.wordSpacingX + routeWidthX : 0);
-
-    return { destination, arrow, textWidthX, routeWidthX, widthX };
-  });
-
-  const contentWidthX = Math.max(
-    spacingRules.minimumContentWidthX,
-    ...measuredRows.map((row) => row.widthX)
-  );
-
-  const widthX = roundX(contentWidthX + borderX * 2);
-  const heightX = roundX(
-    spacingRules.verticalBorderSpacingX * 2 +
-      measuredRows.length * rowHeightX +
-      Math.max(0, measuredRows.length - 1) * spacingRules.rowGapX
-  );
-
-  const elements = [];
-
-  measuredRows.forEach((row, index) => {
-    const yX = spacingRules.verticalBorderSpacingX + index * (rowHeightX + spacingRules.rowGapX);
-    const arrow = row.arrow;
-
-    elements.push({
-      id: `${row.destination.id}-arrow`,
-      type: "arrow",
-      arrowCode: arrow.code,
-      xX: borderX,
-      yX: yX + (rowHeightX - arrow.heightX) / 2,
-      widthX: arrow.widthX,
-      heightX: arrow.heightX,
-      raisedDepthX: settings.raisedDepthX
-    });
-
-    const textX = borderX + arrowZoneX + textToArrowX;
-
-    elements.push({
-      id: `${row.destination.id}-arabic`,
-      type: "text",
-      label: row.destination.arabic || "الوجهة",
-      language: "arabic",
-      xX: textX,
-      yX: yX + 0.25,
-      widthX: row.textWidthX,
-      heightX: 1.25,
-      fontSizeX: 0.9,
-      fill: "white",
-      raisedDepthX: settings.raisedDepthX
-    });
-
-    elements.push({
-      id: `${row.destination.id}-english`,
-      type: "text",
-      label: row.destination.english || "Destination",
-      language: "english",
-      xX: textX,
-      yX: yX + 1.65,
-      widthX: row.textWidthX,
-      heightX: 1.15,
-      fontSizeX: 0.85,
-      fill: "white",
-      raisedDepthX: settings.raisedDepthX
-    });
-
-    if (row.destination.routeNumber.trim()) {
-      elements.push({
-        id: `${row.destination.id}-route`,
-        type: "route",
-        label: row.destination.routeNumber,
-        xX: textX + row.textWidthX + spacingRules.wordSpacingX,
-        yX: yX + 0.85,
-        widthX: row.routeWidthX,
-        heightX: 1.5,
-        raisedDepthX: settings.raisedDepthX
-      });
+export function generateSignLayout(destinations,settings){
+  const requested=Number(settings.xHeightMM);
+  const xHeightMM=Number.isFinite(requested)&&requested>0?requested:1;
+  const marginX=S.borderWidthX+S.verticalBorderSpacingX;
+  const marginY=S.borderWidthX+S.horizontalBorderSpacingX;
+  const raisedDepthX=Math.max(0,Number(settings.raisedDepthX)||0);
+  const boardThicknessX=Math.max(0,Number(settings.boardThicknessX)||0);
+  const warnings=new Set();
+  const rows=destinations.map((destination)=>{
+    const arrow=getArrowByCode(destination.arrowCode),size=arrowSizeX(arrow.code,xHeightMM);
+    if(size.provisional) warnings.add("Arrow "+arrow.code+" uses provisional geometry; review before CAD/fabrication.");
+    const legends=[];
+    for(const language of ["arabic","english"]){
+      const measured=measureLegend(destination[language],language);
+      if(!measured.label) continue;
+      if(measured.missing.length) warnings.add("Approximate width for unsupported "+language+" character(s): "+measured.missing.join(" "));
+      const arabic=language==="arabic";
+      legends.push({...measured,language,
+        heightX:arabic?L.arabic.drawingGridHeight:L.english.tileHeight,
+        baselineX:arabic?L.arabic.baselineToTop:L.english.baselineToTop,
+        fontSizeX:arabic?L.arabic.alefHeight:L.english.uppercaseHeight});
     }
+    const textWidthX=Math.max(0,...legends.map(l=>l.widthX));
+    const textHeightX=legends.reduce((s,l)=>s+l.heightX,0)+Math.max(0,legends.length-1)*S.rowGapX;
+    const route=measureLegend(destination.routeNumber,"english");
+    if(route.missing.length) warnings.add("Approximate width for unsupported route character(s): "+route.missing.join(" "));
+    const routeWidthX=route.label?route.widthX+0.5:0,routeHeightX=route.label?L.english.tileHeight:0;
+    return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,
+      rowHeightX:Math.max(size.heightX,textHeightX,routeHeightX)};
   });
-
-  return {
-    layoutType: settings.layoutType,
-    xHeightMM,
-    widthX,
-    heightX,
-    widthMM: toMM(widthX, xHeightMM),
-    heightMM: toMM(heightX, xHeightMM),
-    boardThicknessX: Number(settings.boardThicknessX) || 0,
-    boardThicknessMM: toMM(Number(settings.boardThicknessX) || 0, xHeightMM),
-    raisedDepthX: Number(settings.raisedDepthX) || 0,
-    raisedDepthMM: toMM(Number(settings.raisedDepthX) || 0, xHeightMM),
-    rowHeightX,
-    elements
-  };
+  // Retain the existing left-arrow / stacked-bilingual-text layout, with a shared arrow column.
+  const arrowZoneX=Math.max(0,...rows.map(row=>row.size.widthX));
+  for(const row of rows){
+    const hasText=row.legends.length>0;
+    row.widthX=hasText||row.routeWidthX?arrowZoneX+S.textToArrowSpacingX:arrowZoneX;
+    if(hasText) row.widthX+=row.textWidthX;
+    if(row.routeWidthX) row.widthX+=(hasText?S.textToNumeralSpacingX:0)+row.routeWidthX;
+  }
+  const widthX=Math.max(0,...rows.map(row=>row.widthX))+2*marginX;
+  const heightX=rows.reduce((s,row)=>s+row.rowHeightX,0)+Math.max(0,rows.length-1)*S.rowGapX+2*marginY;
+  const elements=[];
+  let yX=marginY;
+  for(const row of rows){
+    const {destination,arrow,size,rowHeightX}=row;
+    const textX=marginX+arrowZoneX+S.textToArrowSpacingX;
+    elements.push({id:destination.id+"-arrow",type:"arrow",arrowCode:arrow.code,
+      xX:marginX+(arrowZoneX-size.widthX),yX:yX+(rowHeightX-size.heightX)/2,
+      widthX:size.widthX,heightX:size.heightX,provisional:size.provisional,raisedDepthX});
+    let textY=yX+(rowHeightX-row.textHeightX)/2;
+    for(const l of row.legends){
+      elements.push({id:destination.id+"-"+l.language,type:"text",label:l.label,words:l.words,language:l.language,
+        xX:textX+(row.textWidthX-l.widthX)/2,yX:textY,widthX:l.widthX,heightX:l.heightX,
+        baselineX:l.baselineX,fontSizeX:l.fontSizeX,fill:"white",raisedDepthX});
+      textY+=l.heightX+S.rowGapX;
+    }
+    if(row.routeWidthX){
+      elements.push({id:destination.id+"-route",type:"route",label:row.route.label,words:row.route.words,language:"english",
+        xX:textX+(row.textWidthX?row.textWidthX+S.textToNumeralSpacingX:0),
+        yX:yX+(rowHeightX-row.routeHeightX)/2,widthX:row.routeWidthX,heightX:row.routeHeightX,
+        baselineX:L.english.baselineToTop,fontSizeX:L.english.uppercaseHeight,raisedDepthX});
+    }
+    yX+=rowHeightX+S.rowGapX;
+  }
+  return {layoutType:settings.layoutType,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
+    boardThicknessX,boardThicknessMM:toMM(boardThicknessX,xHeightMM),raisedDepthX,raisedDepthMM:toMM(raisedDepthX,xHeightMM),
+    rowHeightX:Math.max(0,...rows.map(row=>row.rowHeightX)),warnings:[...warnings],elements};
 }

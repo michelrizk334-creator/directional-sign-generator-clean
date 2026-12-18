@@ -83,5 +83,13 @@ This is a static app, so there is no `npm install`, no `npm run build`, and no d
 
 ## Important Phase 1 limitation
 
-The arrow geometries and text measurement are placeholders for the MVP.
-The next phases should replace them with exact Kuwait Road Code vector geometry and Arabic/English character measurement tables from the existing Excel/PDF source material.
+The 2D and 3D previews use the supplied English and Arabic width tables, spacing/border rules and dimensioned arrow geometry. Arrow 502–505 use rotations of 501; 506/507 and 510-L/R are mirrored variants. Arrow 511 retains its fixed millimetre dimensions. The 509 roundabout outline is provisional and 508 uses 4x overall height with the stated bend radii (2.45x straight stem instead of the drawing's 2.5x). Arabic glyph shaping and lettering visuals use browser fonts rather than official vector glyphs; unsupported character widths are estimated with a warning. The current layout remains the existing stacked destination format; not all spacing rules apply to that format. The DXF remains a Phase 1 placeholder, not fabrication-ready geometry.
+
+Data and geometry modules:
+- `js/data/englishCharacters.js`, `js/data/arabicCharacters.js`, `js/data/letteringRules.js`, `js/data/arrowDimensions.js`
+- `js/lib/arrowGeometry.js`
+
+Numerical regression tests (Node.js 22+):
+```sh
+node --test tests/layout.test.mjs
+```

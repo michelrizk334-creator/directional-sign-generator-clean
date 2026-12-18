@@ -1,54 +1,24 @@
-export const kuwaitArrows = [
-  {
-    code: "501",
-    name: "Straight Up",
-    direction: "UP",
-    widthX: 2.6,
-    heightX: 3.0,
-    description: "Standard upward guide arrow. Placeholder geometry for Phase 1."
-  },
-  {
-    code: "502",
-    name: "Straight Left",
-    direction: "LEFT",
-    widthX: 3.0,
-    heightX: 2.3,
-    description: "Standard left guide arrow. Placeholder geometry for Phase 1."
-  },
-  {
-    code: "503",
-    name: "Straight Right",
-    direction: "RIGHT",
-    widthX: 3.0,
-    heightX: 2.3,
-    description: "Standard right guide arrow. Placeholder geometry for Phase 1."
-  },
-  {
-    code: "504",
-    name: "Diagonal Up Left",
-    direction: "UP_LEFT",
-    widthX: 3.2,
-    heightX: 2.5,
-    description: "Diagonal up-left guide arrow. Placeholder geometry for Phase 1."
-  },
-  {
-    code: "505",
-    name: "Diagonal Up Right",
-    direction: "UP_RIGHT",
-    widthX: 3.2,
-    heightX: 2.5,
-    description: "Diagonal up-right guide arrow. Placeholder geometry for Phase 1."
-  },
-  {
-    code: "510",
-    name: "Diagonal Up Right Large",
-    direction: "UP_RIGHT",
-    widthX: 4.0,
-    heightX: 2.5,
-    description: "Large diagonal up-right guide arrow. Placeholder geometry for Phase 1."
-  }
+import { getArrowGeometry } from "../lib/arrowGeometry.js";
+const items=[
+  ["501","Straight Up","UP"],
+  ["502","Straight Left","LEFT"],
+  ["503","Straight Right","RIGHT"],
+  ["504","Diagonal Up Left","UP_LEFT"],
+  ["505","Diagonal Up Right","UP_RIGHT"],
+  ["506","Sharp Right Turn","CURVE_RIGHT"],
+  ["507","Sharp Left Turn","CURVE_LEFT"],
+  ["508","U-turn (provisional)","U_TURN"],
+  ["509","Roundabout (provisional)","ROUNDABOUT"],
+  ["510-L","Large Diagonal Up Left","UP_LEFT"],
+  ["510-R","Large Diagonal Up Right","UP_RIGHT"],
+  ["511","Downward Lane Indication","DOWN"]
 ];
-
-export function getArrowByCode(code) {
-  return kuwaitArrows.find((arrow) => arrow.code === code) || kuwaitArrows[0];
+export const kuwaitArrows=items.map(([code,name,direction])=>{
+  const g=getArrowGeometry(code);
+  return {code,name,direction,unit:g.unit,
+    ...(g.unit==="mm"?{widthMM:g.width,heightMM:g.height}:{widthX:g.width,heightX:g.height}),
+    provisional:!!g.provisional};
+});
+export function getArrowByCode(code){
+  return kuwaitArrows.find(a=>a.code===(String(code)==="510"?"510-R":String(code)))||kuwaitArrows[0];
 }
