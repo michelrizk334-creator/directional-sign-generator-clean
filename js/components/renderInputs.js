@@ -125,12 +125,21 @@ export function renderInputs(root, state, handlers) {
   root.querySelector("#add-destination").addEventListener("click", handlers.addDestination);
 
   root.querySelectorAll("[data-field]").forEach((input) => {
-    input.addEventListener("input", (event) => {
-      handlers.updateDestination(Number(event.target.dataset.index), event.target.dataset.field, event.target.value);
-    });
-    input.addEventListener("change", (event) => {
-      handlers.updateDestination(Number(event.target.dataset.index), event.target.dataset.field, event.target.value);
-    });
+    const update = (event) => {
+      const target = event.target;
+      handlers.updateDestination(Number(target.dataset.index), target.dataset.field, target.value);
+    };
+    if (input.dataset.field === "arrowCode") {
+      input.addEventListener("change", (event) => {
+        update(event);
+        // Update only this arrow icon, not the destination form.
+        const preview = event.target.closest(".destination-card")?.querySelector(".arrow-preview-box");
+        if (preview) preview.innerHTML = arrowPreviewSVG(event.target.value);
+      });
+    } else {
+      input.addEventListener("input", update);
+      input.addEventListener("change", update);
+    }
   });
 
   root.querySelectorAll('[data-action="remove-destination"]').forEach((button) => {

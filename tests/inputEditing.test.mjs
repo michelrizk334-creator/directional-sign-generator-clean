@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+test("typing and editing preserve the original input elements while refreshing the preview", async()=>{
+  const control=(field,index=0)=>({
+    dataset:{field,index:String(index)},value:"",
+    addEventListener(type,handler){this[type]=handler;}
+  });
+  const english=control("english"),arabic=control("arabic"),route=control("routeNumber"),arrow=control("arrowCode");
+  const arrowIcon={innerHTML:""};
+  arrow.closest=()=>({querySelector:()=>arrowIcon});
+  let renderCount=0;
+  const controls={};
+  const inputPanel={
+    set innerHTML(value){this.markup=value;renderCount++;},
+    get innerHTML(){return this.markup;},
+    querySelector(sel){return controls[sel]??=control("");},
+    querySelectorAll(sel){return sel==="[data-field]"?[english,arabic,route,arrow]:[];}
+  };
+  const roots={"input-panel":inputPanel};
+  const prev=globalThis.document;
+  globalThis.document={
+    getElementById(id){return roots[id]??=control("");},
+    createElement(tag){return tag==="canvas"?{getContext(){return null;}}:{};}
+  };
+  try{
+    await import("../js/app.js");
+    assert.equal(renderCount,1);
+    // Multiple successive events on the same text input; no replacement.
+    for(const value of ["S","ST","STA","STAD","STADIUM","STADIU","STADIUM"]){
+      english.value=value;
+      english.input({target:english});
+      assert.equal(renderCount,1);
+      assert.ok(roots["sign-preview-2d"].innerHTML.includes(">"+value+"</text>"));
+    }
+    for(const value of ["م","مد","مدينة"]){
+      arabic.value=value;arabic.input({target:arabic});
+      assert.equal(renderCount,1);
+      assert.ok(roots["sign-preview-2d"].innerHTML.includes(">"+value+"</text>"));
+    }
+    route.value="123";route.input({target:route});assert.equal(renderCount,1);
+    assert.ok(roots["sign-preview-2d"].innerHTML.includes(">123</text>"));
+    arrow.value="506";arrow.change({target:arrow});
+    assert.equal(renderCount,1);
+    assert.match(arrowIcon.innerHTML,/Arrow 506/);
+    const color=controls["#sign-color"];
+    color.change({target:{value:"blue"}});
+    assert.equal(renderCount,1);
+    assert.match(roots["sign-preview-2d"].innerHTML,/fill="#0055a4"/);
+    controls["#add-destination"].click();
+    assert.equal(renderCount,2);
+  }finally{
+    if(prev===undefined)delete globalThis.document;else globalThis.document=prev;
+  }
+});

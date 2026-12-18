@@ -39,17 +39,18 @@ function getGeneratedData() {
   return { layout, model };
 }
 
-function render() {
-  const { layout, model } = getGeneratedData();
-
+// Inputs are rebuilt only when the destination list structure changes.
+// Ordinary edits update the output without replacing the active input or caret.
+function renderInputPanel() {
   renderInputs(roots.inputPanel, state, {
     updateSettings: (patch) => {
       state.settings = { ...state.settings, ...patch };
-      render();
+      renderPreviews();
     },
     updateDestination: (index, field, value) => {
+      if (state.destinations[index][field] === value) return;
       state.destinations[index] = { ...state.destinations[index], [field]: value };
-      render();
+      renderPreviews();
     },
     addDestination: () => {
       state.destinations = [...state.destinations, newDestination()];
@@ -61,13 +62,21 @@ function render() {
       render();
     }
   });
+}
 
+function renderPreviews() {
+  const { layout, model } = getGeneratedData();
   renderOutput(roots.outputDimensions, layout, model);
   renderSign2D(roots.signPreview2D, layout);
   renderSign3D(roots.signPreview3D, layout, model);
 
   roots.layoutPill.textContent = `Layout ${layout.layoutType}`;
   roots.depthPill.textContent = `Depth: ${model.depthMM} mm`;
+}
+
+function render() {
+  renderInputPanel();
+  renderPreviews();
 }
 
 roots.exportJson.addEventListener("click", () => {
