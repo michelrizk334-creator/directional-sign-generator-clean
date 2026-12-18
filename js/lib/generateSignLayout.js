@@ -37,7 +37,7 @@ export function generateSignLayout(destinations,settings){
     return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,
       rowHeightX:Math.max(size.heightX,textHeightX,routeHeightX)};
   });
-  // Retain the existing left-arrow / stacked-bilingual-text layout, with a shared arrow column.
+  // Measure the existing stacked-bilingual layout, then reflect row positions for left-side text.
   const arrowZoneX=Math.max(0,...rows.map(row=>row.size.widthX));
   for(const row of rows){
     const hasText=row.legends.length>0;
@@ -53,6 +53,7 @@ export function generateSignLayout(destinations,settings){
   let yX=marginY;
   for(const row of rows){
     const {destination,arrow,size,rowHeightX}=row;
+    const rowStartIndex=elements.length;
     const textX=marginX+arrowZoneX+row.arrowGapX;
     elements.push({id:destination.id+"-arrow",type:"arrow",arrowCode:arrow.code,
       xX:marginX+(arrowZoneX-size.widthX),yX:yX+(rowHeightX-size.heightX)/2,
@@ -69,6 +70,14 @@ export function generateSignLayout(destinations,settings){
         xX:textX+(row.textWidthX?row.textWidthX+S.textToNumeralSpacingX:0),
         yX:yX+(rowHeightX-row.routeHeightX)/2,widthX:row.routeWidthX,heightX:row.routeHeightX,
         baselineX:L.english.baselineToTop,fontSizeX:L.english.uppercaseHeight,raisedDepthX});
+    }
+    if(destination.textSide==="left"){
+      // Change only positions, not glyphs, arrow orientation, size, or spacing.
+      // The route shield stays outside the bilingual text, away from the arrow.
+      for(let i=rowStartIndex;i<elements.length;i++){
+        const e=elements[i];
+        e.xX=widthX-e.xX-e.widthX;
+      }
     }
     yX+=rowHeightX+S.rowGapX;
   }

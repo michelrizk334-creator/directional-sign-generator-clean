@@ -123,3 +123,31 @@ test("spacing accepts a decimal field value and leaves route-only rows unchanged
   near(a.widthX,b.widthX);
   assert.deepEqual(a.elements,b.elements);
 });
+
+test("text side is selectable per destination; opposite arrow keeps its shape and clearance",()=>{
+  const rows=[{id:"a",arrowCode:"506",arabic:"مدينة الكويت",english:"KUWAIT CITY",routeNumber:"40",textSide:"right"},
+    {id:"b",arrowCode:"510-L",arabic:"",english:"SALMIYA",routeNumber:"",textSide:"right"}];
+  const settings={...defaultSettings,arrowCitySpacingX:1.35};
+  const original=generateSignLayout(rows,settings);
+  const mixed=generateSignLayout([{...rows[0],textSide:"left"},rows[1]],settings);
+  near(mixed.widthX,original.widthX);near(mixed.heightX,original.heightX);
+  for(const e of original.elements){
+    const mirrored=mixed.elements.find(x=>x.id===e.id);
+    const expected=e.id.startsWith("a-")?original.widthX-e.xX-e.widthX:e.xX;
+    near(mirrored.xX,expected);
+    assert.deepEqual({...mirrored,xX:e.xX},e);
+  }
+  const arrow=mixed.elements.find(e=>e.id==="a-arrow");
+  const texts=mixed.elements.filter(e=>e.type==="text"&&e.id.startsWith("a-"));
+  near(arrow.xX-Math.max(...texts.map(e=>e.xX+e.widthX)),1.35);
+  const route=mixed.elements.find(e=>e.id==="a-route");
+  near(Math.min(...texts.map(e=>e.xX))-(route.xX+route.widthX),1);
+  for(const e of mixed.elements) assert.ok(e.xX>=0.75-1e-8&&e.xX+e.widthX<=mixed.widthX-0.75+1e-8);
+});
+test("text-position dropdown defaults to Right and can select Left",()=>{
+  const inputRoot={querySelector(){return {addEventListener(){}};},querySelectorAll(){return [];}};
+  const rows=[{id:"a",arrowCode:"501",arabic:"",english:"A",routeNumber:"",textSide:"left"},{id:"b",arrowCode:"501",arabic:"",english:"B",routeNumber:""}];
+  renderInputs(inputRoot,{settings:defaultSettings,destinations:rows},{});
+  assert.match(inputRoot.innerHTML,/<select data-field="textSide" data-index="0">\s*<option value="left" selected>Left/);
+  assert.match(inputRoot.innerHTML,/<select data-field="textSide" data-index="1">\s*<option value="left" >Left<\/option>\s*<option value="right" selected>Right/);
+});

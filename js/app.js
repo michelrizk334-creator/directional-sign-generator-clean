@@ -29,6 +29,7 @@ function newDestination() {
     arabic: "",
     english: "",
     arrowCode: "501",
+    textSide: "right",
     routeNumber: ""
   };
 }

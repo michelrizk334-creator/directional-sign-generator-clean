@@ -6,7 +6,7 @@ test("typing and editing preserve the original input elements while refreshing t
     dataset:{field,index:String(index)},value:"",
     addEventListener(type,handler){this[type]=handler;}
   });
-  const english=control("english"),arabic=control("arabic"),route=control("routeNumber"),arrow=control("arrowCode");
+  const english=control("english"),arabic=control("arabic"),route=control("routeNumber"),arrow=control("arrowCode"),side=control("textSide");
   const arrowIcon={innerHTML:""};
   arrow.closest=()=>({querySelector:()=>arrowIcon});
   let renderCount=0;
@@ -15,7 +15,7 @@ test("typing and editing preserve the original input elements while refreshing t
     set innerHTML(value){this.markup=value;renderCount++;},
     get innerHTML(){return this.markup;},
     querySelector(sel){return controls[sel]??=control("");},
-    querySelectorAll(sel){return sel==="[data-field]"?[english,arabic,route,arrow]:[];}
+    querySelectorAll(sel){return sel==="[data-field]"?[english,arabic,route,arrow,side]:[];}
   };
   const roots={"input-panel":inputPanel};
   const prev=globalThis.document;
@@ -43,6 +43,10 @@ test("typing and editing preserve the original input elements while refreshing t
     arrow.value="506";arrow.change({target:arrow});
     assert.equal(renderCount,1);
     assert.match(arrowIcon.innerHTML,/Arrow 506/);
+    const priorPreview=roots["sign-preview-2d"].innerHTML;
+    side.value="left";side.change({target:side});
+    assert.equal(renderCount,1);
+    assert.notEqual(roots["sign-preview-2d"].innerHTML,priorPreview);
     const color=controls["#sign-color"];
     color.change({target:{value:"blue"}});
     assert.equal(renderCount,1);

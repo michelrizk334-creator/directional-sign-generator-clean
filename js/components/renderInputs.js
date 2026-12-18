@@ -26,6 +26,13 @@ function destinationCard(destination, index) {
           Route number / shield text
           <input data-field="routeNumber" data-index="${index}" value="${escapeAttribute(destination.routeNumber)}" placeholder="Optional, e.g. 40" />
         </label>
+        <label>
+          Text position
+          <select data-field="textSide" data-index="${index}">
+            <option value="left" ${destination.textSide === "left" ? "selected" : ""}>Left</option>
+            <option value="right" ${destination.textSide !== "left" ? "selected" : ""}>Right</option>
+          </select>
+        </label>
         <div class="arrow-select-row">
           <label>
             Arrow code
@@ -136,6 +143,8 @@ export function renderInputs(root, state, handlers) {
         const preview = event.target.closest(".destination-card")?.querySelector(".arrow-preview-box");
         if (preview) preview.innerHTML = arrowPreviewSVG(event.target.value);
       });
+    } else if (input.dataset.field === "textSide") {
+      input.addEventListener("change", update);
     } else {
       input.addEventListener("input", update);
       input.addEventListener("change", update);
