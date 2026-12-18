@@ -298,7 +298,7 @@ select {
 .sign-3d-side,
 .sign-3d-bottom {
   position: absolute;
-  background: var(--green-dark);
+  background: var(--sign-side-color, var(--green-dark));
   transform-origin: left top;
 }
 

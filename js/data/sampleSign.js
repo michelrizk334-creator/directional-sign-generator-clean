@@ -1,6 +1,7 @@
 export const defaultSettings = {
   xHeightMM: 200,
   layoutType: "4-10",
+  signColor: "green",
   boardThicknessX: 0.4,
   raisedDepthX: 0.05
 };

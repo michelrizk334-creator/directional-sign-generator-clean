@@ -6,6 +6,8 @@ import { measureEnglishTextX,measureArabicTextX } from "../js/lib/textMeasure.js
 import { generateSignLayout } from "../js/lib/generateSignLayout.js";
 import { defaultSettings } from "../js/data/sampleSign.js";
 import { renderSign2D } from "../js/components/renderSign2D.js";
+import { renderSign3D } from "../js/components/renderSign3D.js";
+import { renderInputs } from "../js/components/renderInputs.js";
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+" != "+b);
 test("drawing dimensions, rotations and mirrors",()=>{
   for(const [id,w,h] of [["501",2.5,3],["502",3,2.5],["503",3,2.5],["506",3,3.5],["507",3,3.5],["508",4,4],["511",800,550]]){
@@ -46,4 +48,43 @@ test("rendering includes filled arrow, escaped text, and no empty legends",()=>{
   assert.match(root.innerHTML,/<path d="[^"]+" fill="white"/);
   assert.match(root.innerHTML,/A&amp;B/);
   assert.equal(l.elements.length,2);
+});
+
+test("green and blue change only the face colour, not geometry",()=>{
+  const rows=[{id:"a",arrowCode:"501",arabic:"",english:"STADIUM",routeNumber:""}];
+  const green=generateSignLayout(rows,{...defaultSettings,signColor:"green"});
+  const blue=generateSignLayout(rows,{...defaultSettings,signColor:"blue"});
+  assert.equal(green.backgroundHex,"#006b3a");
+  assert.equal(blue.backgroundHex,"#0055a4");
+  assert.deepEqual(green.elements,blue.elements);
+  assert.equal(green.widthX,blue.widthX);
+  assert.equal(green.heightX,blue.heightX);
+  const root={};
+  renderSign2D(root,green);
+  assert.match(root.innerHTML,/fill="#006b3a"/);
+  renderSign2D(root,blue);
+  assert.match(root.innerHTML,/fill="#0055a4"/);
+  assert.match(root.innerHTML,/fill="white"/);
+});
+
+test("sign colour selector updates settings and 3D side matches the face",()=>{
+  const inputs={};
+  const controlRoot={querySelector(sel){return inputs[sel]??=( {addEventListener(type,fn){this[type]=fn;}} );},querySelectorAll(){return [];}};
+  let selected;
+  const handlers={updateSettings:patch=>{selected=patch.signColor;},addDestination(){}};
+  renderInputs(controlRoot,{settings:{...defaultSettings,signColor:"blue"},destinations:[]},handlers);
+  assert.match(controlRoot.innerHTML,/<option value="blue" selected>Blue<\/option>/);
+  inputs["#sign-color"].change({target:{value:"green"}});
+  assert.equal(selected,"green");
+  const prev=globalThis.document;
+  globalThis.document={createElement(tag){return tag==="canvas"?{getContext(){return null;}}:{};}};
+  try{
+    const root={};
+    const layout=generateSignLayout([{id:"a",arrowCode:"501",arabic:"",english:"A",routeNumber:""}],{...defaultSettings,signColor:"blue"});
+    renderSign3D(root,layout,{depthMM:20});
+    assert.match(root.innerHTML,/--sign-side-color: #003975/);
+    assert.match(root.innerHTML,/fill="#0055a4"/);
+  }finally{
+    if(prev===undefined) delete globalThis.document; else globalThis.document=prev;
+  }
 });

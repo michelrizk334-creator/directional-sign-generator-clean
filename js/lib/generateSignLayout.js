@@ -1,3 +1,4 @@
+import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
 import { getArrowByCode } from "../data/kuwaitArrows.js";
 import { arrowSizeX } from "./arrowGeometry.js";
 import { LETTERING_RULES_X as L } from "../data/letteringRules.js";
@@ -67,7 +68,8 @@ export function generateSignLayout(destinations,settings){
     }
     yX+=rowHeightX+S.rowGapX;
   }
-  return {layoutType:settings.layoutType,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
+  const signColor=getSignColor(settings.signColor);
+  return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
     boardThicknessX,boardThicknessMM:toMM(boardThicknessX,xHeightMM),raisedDepthX,raisedDepthMM:toMM(raisedDepthX,xHeightMM),
     rowHeightX:Math.max(0,...rows.map(row=>row.rowHeightX)),warnings:[...warnings],elements};
 }

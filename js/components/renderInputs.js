@@ -69,6 +69,13 @@ export function renderInputs(root, state, handlers) {
         </select>
       </label>
       <label>
+        Sign colour
+        <select id="sign-color">
+          <option value="green" ${state.settings.signColor !== "blue" ? "selected" : ""}>Green</option>
+          <option value="blue" ${state.settings.signColor === "blue" ? "selected" : ""}>Blue</option>
+        </select>
+      </label>
+      <label>
         Board thickness (x)
         <input id="board-thickness" type="number" min="0" step="0.05" value="${state.settings.boardThicknessX}" />
       </label>
@@ -90,6 +97,9 @@ export function renderInputs(root, state, handlers) {
   });
   root.querySelector("#layout-type").addEventListener("change", (event) => {
     handlers.updateSettings({ layoutType: event.target.value });
+  });
+  root.querySelector("#sign-color").addEventListener("change", (event) => {
+    handlers.updateSettings({ signColor: event.target.value });
   });
   root.querySelector("#board-thickness").addEventListener("input", (event) => {
     handlers.updateSettings({ boardThicknessX: Number(event.target.value) });

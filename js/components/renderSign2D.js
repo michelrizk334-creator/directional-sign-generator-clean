@@ -1,3 +1,4 @@
+import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
 import { getArrowGeometry } from "../lib/arrowGeometry.js";
 import { spacingRules as S } from "../lib/spacingRules.js";
 
@@ -71,7 +72,8 @@ function arrowElement(element){
 export function renderSign2D(root,layout){
   const elements=layout.elements.map(e=>e.type==="text"?legend(e):e.type==="route"?routeElement(e):e.type==="arrow"?arrowElement(e):"").join("");
   const b=S.borderWidthX,r=S.cornerRadiusX;
+  const face=SIGN_COLORS[getSignColor(layout.signColor)].face;
   root.innerHTML='<div class="preview-2d"><svg viewBox="0 0 '+layout.widthX+' '+layout.heightX+'" class="sign-svg" role="img" aria-label="Generated directional sign front preview">'+
-    '<rect x="0" y="0" width="'+layout.widthX+'" height="'+layout.heightX+'" rx="'+r+'" fill="#006b3a"/>'+
+    '<rect x="0" y="0" width="'+layout.widthX+'" height="'+layout.heightX+'" rx="'+r+'" fill="'+face+'"/>'+
     '<rect x="'+b/2+'" y="'+b/2+'" width="'+(layout.widthX-b)+'" height="'+(layout.heightX-b)+'" rx="'+Math.max(0,r-b/2)+'" fill="none" stroke="white" stroke-width="'+b+'"/>'+elements+'</svg></div>';
 }
