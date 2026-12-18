@@ -181,3 +181,38 @@ test("all bilingual text blocks align to their chosen sign border",()=>{
   }
   near(l.widthX,widest+1.5);
 });
+
+test("English and Arabic visible ink shares exactly the same left or right edge",()=>{
+  // Deliberately asymmetric side bearings for each word: glyph advance/center
+  // alone cannot align these two languages.
+  const ink={"KAFAR":[127,101],"SUSEH":[118,136],"كفر":[68,87],"سوسة":[103,75],"MAROTA":[157,129],"CITY":[85,104],"ماروتا":[119,88],"سيتي":[69,102]};
+  const prev=globalThis.document;
+  globalThis.document={createElement(){return {getContext(){return {
+    measureText(value){const [left,right]=ink[value]??[40,37];
+      return {actualBoundingBoxLeft:left,actualBoundingBoxRight:right,width:left+right+9,actualBoundingBoxAscent:72,actualBoundingBoxDescent:0};
+    }
+  };}};}};
+  try{
+    for(const side of ["left","right"]){
+      const rows=[{id:"a",arrowCode:"505",arabic:"كفر سوسة",english:"KAFAR SUSEH",routeNumber:"",textSide:side},
+        {id:"b",arrowCode:"510-R",arabic:"ماروتا سيتي",english:"MAROTA CITY",routeNumber:"",textSide:side}];
+      const l=generateSignLayout(rows,defaultSettings);
+      const root={};renderSign2D(root,l);
+      const groups=[...root.innerHTML.matchAll(/<g transform="translate\(([^ ]+) ([^ ]+)\) scale\(([^ ]+) ([^ ]+)\)"><text x="([^"]+)" y="0" font-size="100"[^>]*>([^<]+)<\/text><\/g>/g)];
+      assert.equal(groups.length,8);
+      const bounds=new Map(groups.map(match=>{
+        const [,center,,scaleX,,offset,word]=match;
+        const [left,right]=ink[word];
+        return [word,[Number(center)+Number(scaleX)*(Number(offset)-left),Number(center)+Number(scaleX)*(Number(offset)+right)]];
+      }));
+      for(const e of l.elements.filter(e=>e.type==="text")){
+        const eBounds=e.words.map(w=>bounds.get(w.label));
+        const left=Math.min(...eBounds.map(b=>b[0])),right=Math.max(...eBounds.map(b=>b[1]));
+        near(left,e.xX);near(right,e.xX+e.widthX);
+        near(side==="left"?left:l.widthX-right,0.75);
+      }
+    }
+  }finally{
+    if(prev===undefined)delete globalThis.document;else globalThis.document=prev;
+  }
+});

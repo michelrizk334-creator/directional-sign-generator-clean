@@ -13,6 +13,7 @@ function fontSizeFor(element,family,weight){
       ctx.font=weight+" 100px "+family;
       ctx.direction=element.language==="arabic"?"rtl":"ltr";
       ctx.textAlign="center";
+      ctx.textBaseline="alphabetic";
       const ref=ctx.measureText(element.language==="arabic"?"ا":"H");
       const glyphH=ref.actualBoundingBoxAscent+ref.actualBoundingBoxDescent;
       if(glyphH>0){
@@ -38,26 +39,33 @@ function legend(element){
     if(!(word.widthX>0)) return "";
     const center=cursor+(arabic?-1:1)*word.widthX/2;
     cursor+=(arabic?-1:1)*(word.widthX+S.wordSpacingX);
-    const attrs=' text-anchor="middle" font-size="'+fontSize+'" font-family="'+family+'" font-weight="'+weight+'" fill="white" direction="'+(arabic?"rtl":"ltr")+'"';
-    if(arabic){
-      // Scale a fully joined word as one unit. SVG textLength can break
-      // Arabic shaping in some renderers; canvas keeps the contextual glyphs intact.
-      let scale=1,offset=0;
-      if(ctx){
-        ctx.font=weight+" 100px "+family;
-        ctx.direction="rtl";
-        ctx.textAlign="center";
-        const metrics=ctx.measureText(word.label);
-        const left=metrics.actualBoundingBoxLeft,right=metrics.actualBoundingBoxRight;
-        const visualWidth=(left+right)*fontSize/100;
-        if(Number.isFinite(visualWidth)&&visualWidth>0){
-          scale=word.widthX/visualWidth;
-          offset=(left-right)*fontSize/200;
-        }else if(metrics.width>0) scale=word.widthX/(metrics.width*fontSize/100);
+    const dir=arabic?"rtl":"ltr";
+    const attrs=' text-anchor="middle" font-family="'+family+'" font-weight="'+weight+'" fill="white" direction="'+dir+'"';
+    // Both languages use the SAME visible-ink fitting method. The layout width
+    // is a word's allocated width, not the font's advance width. Side bearings
+    // must not move the visible first/last letter away from the common edge.
+    if(ctx){
+      ctx.font=weight+" 100px "+family;
+      ctx.direction=dir;
+      ctx.textAlign="center";
+      ctx.textBaseline="alphabetic";
+      const metrics=ctx.measureText(word.label);
+      const left=metrics.actualBoundingBoxLeft,right=metrics.actualBoundingBoxRight;
+      const inkWidth=left+right;
+      if(Number.isFinite(inkWidth)&&inkWidth>0){
+        const scaleX=word.widthX/inkWidth;
+        const offset=(left-right)/2;
+        // Use the same nominal 100px font for measuring and drawing, avoiding
+        // sub-pixel font metrics at the tiny x-unit SVG font sizes.
+        return '<g transform="translate('+center+' '+baseline+') scale('+scaleX+' '+(fontSize/100)+')"><text x="'+offset+'" y="0" font-size="100"'+attrs+'>'+escapeText(word.label)+'</text></g>';
       }
-      return '<g transform="translate('+center+' '+baseline+') scale('+scale+' 1)"><text x="'+offset+'" y="0"'+attrs+'>'+escapeText(word.label)+'</text></g>';
+      if(Number.isFinite(metrics.width)&&metrics.width>0){
+        return '<g transform="translate('+center+' '+baseline+') scale('+(word.widthX/metrics.width)+' '+(fontSize/100)+')"><text x="0" y="0" font-size="100"'+attrs+'>'+escapeText(word.label)+'</text></g>';
+      }
     }
-    return '<text x="'+center+'" y="'+baseline+'"'+attrs+' textLength="'+word.widthX+'" lengthAdjust="spacingAndGlyphs">'+escapeText(word.label)+'</text>';
+    // Non-browser SVG exporters may not offer canvas ink metrics.
+    const fallbackLength=arabic?"":' textLength="'+word.widthX+'" lengthAdjust="spacingAndGlyphs"';
+    return '<text x="'+center+'" y="'+baseline+'" font-size="'+fontSize+'"'+attrs+fallbackLength+'>'+escapeText(word.label)+'</text>';
   }).join("");
 }
 function routeElement(element){
