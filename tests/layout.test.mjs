@@ -141,7 +141,7 @@ test("text side is selectable per destination; opposite arrow keeps its shape an
   const texts=mixed.elements.filter(e=>e.type==="text"&&e.id.startsWith("a-"));
   near(arrow.xX-Math.max(...texts.map(e=>e.xX+e.widthX)),1.35);
   const route=mixed.elements.find(e=>e.id==="a-route");
-  near(Math.min(...texts.map(e=>e.xX))-(route.xX+route.widthX),1);
+  near(route.xX-(arrow.xX+arrow.widthX),1);
   for(const e of mixed.elements) assert.ok(e.xX>=0.75-1e-8&&e.xX+e.widthX<=mixed.widthX-0.75+1e-8);
 });
 test("text-position dropdown defaults to Right and can select Left",()=>{
@@ -150,4 +150,34 @@ test("text-position dropdown defaults to Right and can select Left",()=>{
   renderInputs(inputRoot,{settings:defaultSettings,destinations:rows},{});
   assert.match(inputRoot.innerHTML,/<select data-field="textSide" data-index="0">\s*<option value="left" selected>Left/);
   assert.match(inputRoot.innerHTML,/<select data-field="textSide" data-index="1">\s*<option value="left" >Left<\/option>\s*<option value="right" selected>Right/);
+});
+
+test("all bilingual text blocks align to their chosen sign border",()=>{
+  const rows=[
+    {id:"a",arrowCode:"505",arabic:"كفر سوسة",english:"KAFAR SUSEH",routeNumber:"",textSide:"left"},
+    {id:"b",arrowCode:"510-R",arabic:"ماروتا سيتي",english:"MAROTA CITY",routeNumber:"",textSide:"left"},
+    {id:"c",arrowCode:"501",arabic:"مدينة الكويت",english:"KUWAIT CITY",routeNumber:"40",textSide:"right"},
+    {id:"d",arrowCode:"506",arabic:"السالمية",english:"SALMIYA",routeNumber:"",textSide:"right"}];
+  const factor=1.3;
+  const l=generateSignLayout(rows,{...defaultSettings,arrowCitySpacingX:factor});
+  for(const row of rows){
+    const texts=l.elements.filter(e=>e.type==="text"&&e.id.startsWith(row.id+"-"));
+    const arrow=l.elements.find(e=>e.id===row.id+"-arrow");
+    for(const e of texts){
+      if(row.textSide==="left") near(e.xX,0.75);
+      else near(l.widthX-e.xX-e.widthX,0.75);
+    }
+    if(row.textSide==="left") near(arrow.xX-Math.max(...texts.map(e=>e.xX+e.widthX)),factor);
+    else near(Math.min(...texts.map(e=>e.xX))-(arrow.xX+arrow.widthX),factor);
+    assert.equal(arrow.arrowCode,row.arrowCode);
+  }
+  // Overall width is based on the widest complete row, not the widest arrow
+  // plus the widest legend from different rows.
+  let widest=0;
+  for(const row of rows){
+    const es=l.elements.filter(e=>e.id.startsWith(row.id+"-"));
+    const occupied=Math.max(...es.map(e=>e.xX+e.widthX))-Math.min(...es.map(e=>e.xX));
+    widest=Math.max(widest,occupied);
+  }
+  near(l.widthX,widest+1.5);
 });

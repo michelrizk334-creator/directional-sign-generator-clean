@@ -37,15 +37,18 @@ export function generateSignLayout(destinations,settings){
     return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,
       rowHeightX:Math.max(size.heightX,textHeightX,routeHeightX)};
   });
-  // Measure the existing stacked-bilingual layout, then reflect row positions for left-side text.
-  const arrowZoneX=Math.max(0,...rows.map(row=>row.size.widthX));
+  // Size each row by its actual content. The selected text-side border
+  // is the horizontal reference, rather than a shared arrow column.
   for(const row of rows){
     const hasText=row.legends.length>0;
-    // The manual standard is still used for route-only rows without a city name.
     row.arrowGapX=hasText?arrowCitySpacingX:S.textToArrowSpacingX;
-    row.widthX=hasText||row.routeWidthX?arrowZoneX+row.arrowGapX:arrowZoneX;
-    if(hasText) row.widthX+=row.textWidthX;
-    if(row.routeWidthX) row.widthX+=(hasText?S.textToNumeralSpacingX:0)+row.routeWidthX;
+    row.widthX=row.size.widthX;
+    if(hasText){
+      row.widthX+=row.textWidthX+row.arrowGapX;
+      if(row.routeWidthX) row.widthX+=S.textToArrowSpacingX+row.routeWidthX;
+    }else if(row.routeWidthX){
+      row.widthX+=row.arrowGapX+row.routeWidthX;
+    }
   }
   const widthX=Math.max(0,...rows.map(row=>row.widthX))+2*marginX;
   const heightX=rows.reduce((s,row)=>s+row.rowHeightX,0)+Math.max(0,rows.length-1)*S.rowGapX+2*marginY;
@@ -54,26 +57,34 @@ export function generateSignLayout(destinations,settings){
   for(const row of rows){
     const {destination,arrow,size,rowHeightX}=row;
     const rowStartIndex=elements.length;
-    const textX=marginX+arrowZoneX+row.arrowGapX;
+    const hasText=row.legends.length>0;
+    const textOnLeft=destination.textSide==="left";
+    // Work from the left inner-border clearance in canonical text-left order.
+    // Every legend starts at the same x, even with different language widths.
+    const textX=marginX;
+    const arrowX=marginX+(hasText?row.textWidthX+row.arrowGapX:row.routeWidthX?row.routeWidthX+row.arrowGapX:0);
     elements.push({id:destination.id+"-arrow",type:"arrow",arrowCode:arrow.code,
-      xX:marginX+(arrowZoneX-size.widthX),yX:yX+(rowHeightX-size.heightX)/2,
+      xX:arrowX,yX:yX+(rowHeightX-size.heightX)/2,
       widthX:size.widthX,heightX:size.heightX,provisional:size.provisional,raisedDepthX});
     let textY=yX+(rowHeightX-row.textHeightX)/2;
     for(const l of row.legends){
       elements.push({id:destination.id+"-"+l.language,type:"text",label:l.label,words:l.words,language:l.language,
-        xX:textX+(row.textWidthX-l.widthX)/2,yX:textY,widthX:l.widthX,heightX:l.heightX,
+        xX:textX,yX:textY,widthX:l.widthX,heightX:l.heightX,
         baselineX:l.baselineX,fontSizeX:l.fontSizeX,fill:"white",raisedDepthX});
       textY+=l.heightX+S.rowGapX;
     }
     if(row.routeWidthX){
+      // A route shield cannot occupy the border-to-city or city-to-arrow
+      // clearance, so when a city is present it follows the arrow.
+      const routeX=hasText?arrowX+size.widthX+S.textToArrowSpacingX:textX;
       elements.push({id:destination.id+"-route",type:"route",label:row.route.label,words:row.route.words,language:"english",
-        xX:textX+(row.textWidthX?row.textWidthX+S.textToNumeralSpacingX:0),
-        yX:yX+(rowHeightX-row.routeHeightX)/2,widthX:row.routeWidthX,heightX:row.routeHeightX,
+        xX:routeX,yX:yX+(rowHeightX-row.routeHeightX)/2,widthX:row.routeWidthX,heightX:row.routeHeightX,
         baselineX:L.english.baselineToTop,fontSizeX:L.english.uppercaseHeight,raisedDepthX});
     }
-    if(destination.textSide==="left"){
-      // Change only positions, not glyphs, arrow orientation, size, or spacing.
-      // The route shield stays outside the bilingual text, away from the arrow.
+    // Mirror coordinates only: right-side words share their right edge.
+    // Arrow-only rows keep the arrow on the side opposite the selected text side.
+    const reflect=hasText||row.routeWidthX?!textOnLeft:textOnLeft;
+    if(reflect){
       for(let i=rowStartIndex;i<elements.length;i++){
         const e=elements[i];
         e.xX=widthX-e.xX-e.widthX;
