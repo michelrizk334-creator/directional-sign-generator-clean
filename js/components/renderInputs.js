@@ -3,6 +3,7 @@ import { kuwaitArrows } from "../data/kuwaitArrows.js";
 import { arrowPreviewSVG } from "./renderArrowPreview.js";
 
 function destinationCard(destination, index) {
+  const showArrow = destination.showArrow !== "no";
   const options = kuwaitArrows
     .map((arrow) => `<option value="${arrow.code}" ${arrow.code === destination.arrowCode ? "selected" : ""}>${arrow.code} - ${arrow.name}</option>`)
     .join("");
@@ -33,10 +34,17 @@ function destinationCard(destination, index) {
             <option value="right" ${destination.textSide !== "left" ? "selected" : ""}>Right</option>
           </select>
         </label>
-        <div class="arrow-select-row">
+        <label>
+          Show arrow
+          <select data-field="showArrow" data-index="${index}">
+            <option value="yes" ${showArrow ? "selected" : ""}>Yes</option>
+            <option value="no" ${!showArrow ? "selected" : ""}>No</option>
+          </select>
+        </label>
+        <div class="arrow-select-row" style="${showArrow ? "" : "display:none"}">
           <label>
             Arrow code
-            <select data-field="arrowCode" data-index="${index}">
+            <select data-field="arrowCode" data-index="${index}" ${showArrow ? "" : "disabled"}>
               ${options}
             </select>
           </label>
@@ -99,6 +107,7 @@ export function renderInputs(root, state, handlers) {
 
     <div class="destination-list">
       ${state.destinations.map(destinationCard).join("")}
+      <p style="margin:0;color:var(--muted);font-size:12px;line-height:1.4">To share one arrow, choose Yes for the first destination and No for the following destinations on the same text side.</p>
     </div>
 
     <button class="primary-button" id="add-destination" type="button">Add destination</button>
@@ -142,6 +151,16 @@ export function renderInputs(root, state, handlers) {
         // Update only this arrow icon, not the destination form.
         const preview = event.target.closest(".destination-card")?.querySelector(".arrow-preview-box");
         if (preview) preview.innerHTML = arrowPreviewSVG(event.target.value);
+      });
+    } else if (input.dataset.field === "showArrow") {
+      input.addEventListener("change", (event) => {
+        update(event);
+        const card = event.target.closest(".destination-card");
+        const selector = card?.querySelector('[data-field="arrowCode"]');
+        const arrowRow = card?.querySelector(".arrow-select-row");
+        const visible = event.target.value !== "no";
+        if (selector) selector.disabled = !visible;
+        if (arrowRow) arrowRow.style.display = visible ? "" : "none";
       });
     } else if (input.dataset.field === "textSide") {
       input.addEventListener("change", update);

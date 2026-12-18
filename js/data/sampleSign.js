@@ -15,6 +15,7 @@ export const sampleDestinations = [
     arabic: "مدينة الكويت",
     english: "Kuwait City",
     arrowCode: "501",
+    showArrow: "yes",
     textSide: "right",
     routeNumber: "40"
   },
@@ -23,6 +24,7 @@ export const sampleDestinations = [
     arabic: "السالمية",
     english: "Salmiya",
     arrowCode: "510-R",
+    showArrow: "yes",
     textSide: "right",
     routeNumber: "30"
   }

@@ -16,8 +16,10 @@ export function generateSignLayout(destinations,settings){
   const boardThicknessX=Math.max(0,Number(settings.boardThicknessX)||0);
   const warnings=new Set();
   const rows=destinations.map((destination)=>{
-    const arrow=getArrowByCode(destination.arrowCode),size=arrowSizeX(arrow.code,xHeightMM);
-    if(size.provisional) warnings.add("Arrow "+arrow.code+" uses provisional geometry; review before CAD/fabrication.");
+    const showArrow=destination.showArrow!=="no";
+    const arrow=showArrow?getArrowByCode(destination.arrowCode):null;
+    const size=arrow?arrowSizeX(arrow.code,xHeightMM):null;
+    if(size?.provisional) warnings.add("Arrow "+arrow.code+" uses provisional geometry; review before CAD/fabrication.");
     const legends=[];
     for(const language of ["arabic","english"]){
       const measured=measureLegend(destination[language],language);
@@ -35,75 +37,137 @@ export function generateSignLayout(destinations,settings){
     if(route.missing.length) warnings.add("Approximate width for unsupported route character(s): "+route.missing.join(" "));
     const routeWidthX=route.label?route.widthX+0.5:0,routeHeightX=route.label?L.english.tileHeight:0;
     return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,
-      rowHeightX:Math.max(size.heightX,textHeightX,routeHeightX)};
-  });
-  // Compute the minimum permissible distance to the text-facing arrow
-  // edge from each text-side border. Then choose the largest requirement
-  // independently for the left-text and right-text groups.
+      textSide:destination.textSide==="left"?"left":"right",
+      contentHeightX:Math.max(textHeightX,routeHeightX)};
+  }).filter(row=>row.arrow||row.legends.length||row.routeWidthX);
+
+  // A visible arrow begins a group; following arrowless destinations on
+  // that same side share it until the next visible arrow or a side change.
+  // Leading arrowless rows share the first visible arrow in a same-side run.
+  const groups=[];
+  let active=null,pending=[],currentSide=null;
+  const flushPending=()=>{
+    if(pending.length) groups.push({side:currentSide,arrowRow:null,rows:pending});
+    pending=[];
+  };
+  for(const row of rows){
+    if(row.textSide!==currentSide){
+      flushPending();
+      active=null;currentSide=row.textSide;
+    }
+    if(row.arrow){
+      active={side:currentSide,arrowRow:row,rows:[...pending,row]};
+      groups.push(active);
+      pending=[];
+    }else if(active){
+      active.rows.push(row);
+    }else{
+      pending.push(row);
+    }
+  }
+  flushPending();
+
+  // Shared arrow clearance considers EVERY associated legend, including
+  // destinations whose own arrow is switched off. Separate alignment
+  // columns are retained for left-text and right-text groups.
   const arrowColumns={left:{offsetX:0,hasLegend:false},right:{offsetX:0,hasLegend:false}};
-  for(const row of rows){
-    const hasText=row.legends.length>0;
-    row.textSide=row.destination.textSide==="left"?"left":"right";
-    row.arrowGapX=hasText?arrowCitySpacingX:S.textToArrowSpacingX;
-    const required=hasText?row.textWidthX+row.arrowGapX:row.routeWidthX?row.routeWidthX+row.arrowGapX:0;
-    const column=arrowColumns[row.textSide];
-    column.offsetX=Math.max(column.offsetX,required);
-    if(hasText||row.routeWidthX) column.hasLegend=true;
+  for(const g of groups){
+    if(!g.arrowRow) continue;
+    const column=arrowColumns[g.side];
+    for(const row of g.rows){
+      const hasText=row.legends.length>0;
+      const required=hasText?row.textWidthX+arrowCitySpacingX:row.routeWidthX?row.routeWidthX+S.textToArrowSpacingX:0;
+      column.offsetX=Math.max(column.offsetX,required);
+      if(hasText||row.routeWidthX) column.hasLegend=true;
+    }
   }
-  // Every arrow in a group uses that one shared alignment edge. The widest
-  // actual arrow/route extension then determines the sign width.
-  for(const row of rows){
-    const column=arrowColumns[row.textSide];
-    row.arrowOffsetX=column.offsetX;
-    row.alignToColumn=column.hasLegend;
-    row.widthX=row.arrowOffsetX+row.size.widthX;
-    if(row.legends.length&&row.routeWidthX) row.widthX+=S.textToArrowSpacingX+row.routeWidthX;
+
+  // Measure horizontal space and the complete vertical Arabic+English stack.
+  for(const g of groups){
+    const size=g.arrowRow?.size;
+    const column=arrowColumns[g.side];
+    g.arrowOffsetX=size?column.offsetX:0;
+    g.alignToColumn=!!size&&column.hasLegend;
+    g.widthX=size?g.arrowOffsetX+size.widthX:0;
+    let cursor=0,hasContent=false,textTop=Infinity,textBottom=-Infinity;
+    for(const row of g.rows){
+      if(row.contentHeightX>0){
+        if(hasContent) cursor+=S.rowGapX;
+        row.localY=cursor;
+        cursor+=row.contentHeightX;
+        hasContent=true;
+      }else row.localY=cursor;
+      if(row.legends.length){
+        const textY=row.localY+(row.contentHeightX-row.textHeightX)/2;
+        textTop=Math.min(textTop,textY);
+        textBottom=Math.max(textBottom,textY+row.textHeightX);
+      }
+      if(size){
+        if(row.legends.length&&row.routeWidthX)
+          g.widthX=Math.max(g.widthX,g.arrowOffsetX+size.widthX+S.textToArrowSpacingX+row.routeWidthX);
+      }else{
+        const contentWidth=row.textWidthX+row.routeWidthX+(row.legends.length&&row.routeWidthX?S.textToNumeralSpacingX:0);
+        g.widthX=Math.max(g.widthX,contentWidth);
+      }
+    }
+    // Center on the union of the text tiles (all languages and cities),
+    // not the arrow owner's row. If an arrow is taller, expand the group
+    // above/below as required without shifting the text-to-arrow center.
+    g.arrowCenterY=(Number.isFinite(textTop)?(textTop+textBottom)/2:cursor/2);
+    const arrowTop=size?g.arrowCenterY-size.heightX/2:0;
+    const arrowBottom=size?g.arrowCenterY+size.heightX/2:0;
+    const minY=Math.min(0,arrowTop),maxY=Math.max(cursor,arrowBottom);
+    g.shiftY=-minY;
+    g.heightX=maxY-minY;
   }
-  const widthX=Math.max(0,...rows.map(row=>row.widthX))+2*marginX;
-  const heightX=rows.reduce((s,row)=>s+row.rowHeightX,0)+Math.max(0,rows.length-1)*S.rowGapX+2*marginY;
+
+  const widthX=Math.max(0,...groups.map(g=>g.widthX))+2*marginX;
+  const heightX=groups.reduce((s,g)=>s+g.heightX,0)+Math.max(0,groups.length-1)*S.rowGapX+2*marginY;
   const elements=[];
   let yX=marginY;
-  for(const row of rows){
-    const {destination,arrow,size,rowHeightX}=row;
-    const rowStartIndex=elements.length;
-    const hasText=row.legends.length>0;
-    const textOnLeft=destination.textSide==="left";
-    // Work from the left inner-border clearance in canonical text-left order.
-    // Every legend starts at the same x, even with different language widths.
-    const textX=marginX;
-    const arrowX=marginX+row.arrowOffsetX;
-    elements.push({id:destination.id+"-arrow",type:"arrow",arrowCode:arrow.code,
-      xX:arrowX,yX:yX+(rowHeightX-size.heightX)/2,
-      widthX:size.widthX,heightX:size.heightX,provisional:size.provisional,raisedDepthX});
-    let textY=yX+(rowHeightX-row.textHeightX)/2;
-    for(const l of row.legends){
-      elements.push({id:destination.id+"-"+l.language,type:"text",label:l.label,words:l.words,language:l.language,
-        xX:textX,yX:textY,widthX:l.widthX,heightX:l.heightX,
-        baselineX:l.baselineX,fontSizeX:l.fontSizeX,fill:"white",raisedDepthX});
-      textY+=l.heightX+S.rowGapX;
+  for(const g of groups){
+    const groupStartIndex=elements.length;
+    const owner=g.arrowRow;
+    const size=owner?.size;
+    const textX=marginX,arrowX=marginX+g.arrowOffsetX;
+    const baseY=yX+g.shiftY;
+    if(owner){
+      elements.push({id:owner.destination.id+"-arrow",type:"arrow",arrowCode:owner.arrow.code,
+        xX:arrowX,yX:baseY+g.arrowCenterY-size.heightX/2,
+        widthX:size.widthX,heightX:size.heightX,provisional:size.provisional,raisedDepthX});
     }
-    if(row.routeWidthX){
-      // A route shield cannot occupy the border-to-city or city-to-arrow
-      // clearance, so when a city is present it follows the arrow.
-      const routeX=hasText?arrowX+size.widthX+S.textToArrowSpacingX:textX;
-      elements.push({id:destination.id+"-route",type:"route",label:row.route.label,words:row.route.words,language:"english",
-        xX:routeX,yX:yX+(rowHeightX-row.routeHeightX)/2,widthX:row.routeWidthX,heightX:row.routeHeightX,
-        baselineX:L.english.baselineToTop,fontSizeX:L.english.uppercaseHeight,raisedDepthX});
+    for(const row of g.rows){
+      const rowY=baseY+row.localY;
+      const hasText=row.legends.length>0;
+      let textY=rowY+(row.contentHeightX-row.textHeightX)/2;
+      for(const l of row.legends){
+        elements.push({id:row.destination.id+"-"+l.language,type:"text",label:l.label,words:l.words,language:l.language,
+          xX:textX,yX:textY,widthX:l.widthX,heightX:l.heightX,
+          baselineX:l.baselineX,fontSizeX:l.fontSizeX,fill:"white",raisedDepthX});
+        textY+=l.heightX+S.rowGapX;
+      }
+      if(row.routeWidthX){
+        // Preserve route placement beyond an arrow; with no shared arrow,
+        // put a route after its city using the normal text-to-numeral gap.
+        const routeX=hasText?(size?arrowX+size.widthX+S.textToArrowSpacingX:textX+row.textWidthX+S.textToNumeralSpacingX):textX;
+        elements.push({id:row.destination.id+"-route",type:"route",label:row.route.label,words:row.route.words,language:"english",
+          xX:routeX,yX:rowY+(row.contentHeightX-row.routeHeightX)/2,widthX:row.routeWidthX,heightX:row.routeHeightX,
+          baselineX:L.english.baselineToTop,fontSizeX:L.english.uppercaseHeight,raisedDepthX});
+      }
     }
-    // Mirror coordinates only: right-side words share their right edge.
-    // If a group has a legend, even arrow-only rows use its alignment line.
-    // For an entirely arrow-only group, preserve the opposite-border position.
-    const reflect=row.alignToColumn?!textOnLeft:textOnLeft;
+    // Mirror positions only: never flip Arabic/English glyphs or arrow shapes.
+    // Arrow-only groups still sit on the opposite side from the chosen text side.
+    const reflect=size&&!g.alignToColumn?g.side==="left":g.side==="right";
     if(reflect){
-      for(let i=rowStartIndex;i<elements.length;i++){
+      for(let i=groupStartIndex;i<elements.length;i++){
         const e=elements[i];
         e.xX=widthX-e.xX-e.widthX;
       }
     }
-    yX+=rowHeightX+S.rowGapX;
+    yX+=g.heightX+S.rowGapX;
   }
   const signColor=getSignColor(settings.signColor);
   return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,arrowCitySpacingX,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
     boardThicknessX,boardThicknessMM:toMM(boardThicknessX,xHeightMM),raisedDepthX,raisedDepthMM:toMM(raisedDepthX,xHeightMM),
-    rowHeightX:Math.max(0,...rows.map(row=>row.rowHeightX)),warnings:[...warnings],elements};
+    rowHeightX:Math.max(0,...groups.map(g=>g.heightX)),warnings:[...warnings],elements};
 }

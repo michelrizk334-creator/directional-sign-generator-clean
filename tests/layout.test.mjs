@@ -256,3 +256,77 @@ test("critical arrow fixes the common vertical alignment; all other gaps are at 
     near(route.xX-(arrow.xX+arrow.widthX),1);
   }
 });
+
+test("a single shared arrow centers on all bilingual text tiles, whichever city owns it",()=>{
+  const input=[
+    {id:"a",arrowCode:"505",arabic:"كفر سوسة",english:"KAFAR SUSEH",routeNumber:""},
+    {id:"b",arrowCode:"505",arabic:"ماروتا سيتي",english:"MAROTA CITY LONG DESTINATION",routeNumber:""},
+    {id:"c",arrowCode:"505",arabic:"مدينة الكويت",english:"KUWAIT CITY",routeNumber:""}
+  ];
+  for(const side of ["left","right"])for(const owner of [0,1,2]){
+    const rows=input.map((r,i)=>({...r,textSide:side,showArrow:i===owner?"yes":"no",arrowCode:i===owner?"505":"509"}));
+    const l=generateSignLayout(rows,{...defaultSettings,arrowCitySpacingX:1.3});
+    const arrows=l.elements.filter(e=>e.type==="arrow");
+    const texts=l.elements.filter(e=>e.type==="text");
+    assert.equal(arrows.length,1);
+    assert.equal(arrows[0].id,rows[owner].id+"-arrow");
+    assert.equal(arrows[0].arrowCode,"505");
+    assert.equal(texts.length,6);
+    const top=Math.min(...texts.map(e=>e.yX)),bottom=Math.max(...texts.map(e=>e.yX+e.heightX));
+    near(arrows[0].yX+arrows[0].heightX/2,(top+bottom)/2);
+    const clearance=side==="left"?arrows[0].xX-Math.max(...texts.map(e=>e.xX+e.widthX)):Math.min(...texts.map(e=>e.xX))-arrows[0].xX-arrows[0].widthX;
+    near(clearance,1.3);
+    for(const e of texts) near(side==="left"?e.xX:l.widthX-e.xX-e.widthX,0.75);
+    assert.equal(l.warnings.length,0,"hidden provisional arrow must not warn");
+  }
+});
+test("multiple visible arrows delimit consecutive shared groups and align by critical clearance",()=>{
+  const rows=[
+    {id:"a",arrowCode:"501",english:"ONE",arabic:"",routeNumber:"",textSide:"left",showArrow:"yes"},
+    {id:"b",arrowCode:"509",english:"THE LONGEST TEXT",arabic:"",routeNumber:"",textSide:"left",showArrow:"no"},
+    {id:"c",arrowCode:"506",english:"THREE",arabic:"",routeNumber:"40",textSide:"left",showArrow:"yes"},
+    {id:"d",arrowCode:"511",english:"FOUR",arabic:"",routeNumber:"",textSide:"left",showArrow:"no"},
+    {id:"e",arrowCode:"509",english:"OTHER SIDE",arabic:"",routeNumber:"",textSide:"right",showArrow:"no"}
+  ];
+  const l=generateSignLayout(rows,{...defaultSettings,arrowCitySpacingX:1.2});
+  const arrows=l.elements.filter(e=>e.type==="arrow");
+  assert.deepEqual(arrows.map(e=>e.id),["a-arrow","c-arrow"]);
+  near(arrows[0].xX,arrows[1].xX);
+  const byId=id=>l.elements.find(e=>e.id===id);
+  for(const [i,ids] of [[0,["a-english","b-english"]],[1,["c-english","d-english"]]]){
+    const text=ids.map(byId),arrow=arrows[i];
+    near(arrow.yX+arrow.heightX/2,(Math.min(...text.map(e=>e.yX))+Math.max(...text.map(e=>e.yX+e.heightX)))/2);
+    const gap=arrow.xX-Math.max(...text.map(e=>e.xX+e.widthX));
+    if(i===0)near(gap,1.2);else assert.ok(gap>1.2);
+  }
+  near(l.widthX-byId("e-english").xX-byId("e-english").widthX,0.75);
+  near(byId("c-route").xX-(arrows[1].xX+arrows[1].widthX),1);
+  for(const e of l.elements) assert.ok(e.xX>=0.75-1e-8&&e.yX>=0.75-1e-8&&e.xX+e.widthX<=l.widthX-0.75+1e-8&&e.yX+e.heightX<=l.heightX-0.75+1e-8);
+  for(let i=0;i<l.elements.length;i++)for(let j=i+1;j<l.elements.length;j++){
+    const a=l.elements[i],b=l.elements[j];
+    assert.ok(a.xX+a.widthX<=b.xX+1e-8||b.xX+b.widthX<=a.xX+1e-8||a.yX+a.heightX<=b.yX+1e-8||b.yX+b.heightX<=a.yX+1e-8);
+  }
+});
+test("no selected arrows produces a text-only sign; tall shared arrows expand sign height",()=>{
+  const rows=[
+    {id:"a",arrowCode:"509",arabic:"",english:"ONE",routeNumber:"",textSide:"left",showArrow:"no"},
+    {id:"b",arrowCode:"511",arabic:"",english:"TWO",routeNumber:"",textSide:"left",showArrow:"no"},
+    {id:"empty",arrowCode:"501",arabic:"",english:"",routeNumber:"",textSide:"left",showArrow:"no"}
+  ];
+  const without=generateSignLayout(rows,defaultSettings);
+  assert.equal(without.elements.length,2);
+  near(without.widthX,Math.max(measureEnglishTextX("ONE"),measureEnglishTextX("TWO"))+1.5);
+  near(without.heightX,2+0.5+2+1.5);
+  const tall=generateSignLayout([{...rows[0],showArrow:"yes",arrowCode:"511"},rows[1]],{...defaultSettings,xHeightMM:15});
+  const arrow=tall.elements.find(e=>e.type==="arrow"),text=tall.elements.filter(e=>e.type==="text");
+  near(arrow.heightX*15,550);
+  near(arrow.yX+arrow.heightX/2,(Math.min(...text.map(e=>e.yX))+Math.max(...text.map(e=>e.yX+e.heightX)))/2);
+  near(tall.heightX,550/15+1.5);
+});
+test("Show arrow input defaults to Yes and hides the arrow code when No",()=>{
+  const root={querySelector(){return {addEventListener(){}};},querySelectorAll(){return [];}};
+  renderInputs(root,{settings:defaultSettings,destinations:[{id:"a",arrowCode:"501",arabic:"",english:"A",routeNumber:"",showArrow:"no"},{id:"b",arrowCode:"501",arabic:"",english:"B",routeNumber:""}]},{});
+  assert.match(root.innerHTML,/<select data-field="showArrow" data-index="0">\s*<option value="yes" >Yes<\/option>\s*<option value="no" selected>No/);
+  assert.match(root.innerHTML,/<select data-field="arrowCode" data-index="0" disabled>/);
+  assert.match(root.innerHTML,/<select data-field="showArrow" data-index="1">\s*<option value="yes" selected>Yes/);
+});
