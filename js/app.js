@@ -96,7 +96,7 @@ roots.exportJson.addEventListener("click", () => {
 
 roots.exportDxf.addEventListener("click", () => {
   const { layout } = getGeneratedData();
-  downloadTextFile("directional-sign-phase-1.dxf", exportDXF(layout), "application/dxf");
+  downloadTextFile("directional-sign.dxf", exportDXF(layout), "application/dxf");
 });
 
 projects = initProjectManager(document.getElementById("project-panel"), {

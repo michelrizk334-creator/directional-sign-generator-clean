@@ -1,59 +1,126 @@
-function dxfHeader() {
-  return ["0", "SECTION", "2", "HEADER", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"];
-}
+import { DXF_PREFIX, DXF_SUFFIX, MODEL_SPACE_HANDLE } from "../data/dxfTemplate.js";
+import { SIGN_COLORS, getSignColor } from "../data/signColors.js";
+import { spacingRules as S } from "./spacingRules.js";
+import { arrowPolyline, roundedRectangle } from "./cadGeometry.js";
 
-function dxfFooter() {
-  return ["0", "ENDSEC", "0", "EOF"];
-}
-
-function line(x1, y1, x2, y2, layer = "SIGN") {
-  return [
-    "0", "LINE", "8", layer,
-    "10", String(x1), "20", String(y1), "30", "0",
-    "11", String(x2), "21", String(y2), "31", "0"
-  ];
-}
-
-function text(label, x, y, height, layer = "TEXT") {
-  return [
-    "0", "TEXT", "8", layer,
-    "10", String(x), "20", String(y), "30", "0",
-    "40", String(height),
-    "1", String(label || ""),
-    "50", "0"
-  ];
-}
-
-function rectangle(x, y, width, height, layer = "SIGN") {
-  return [
-    ...line(x, y, x + width, y, layer),
-    ...line(x + width, y, x + width, y + height, layer),
-    ...line(x + width, y + height, x, y + height, layer),
-    ...line(x, y + height, x, y, layer)
-  ];
-}
+// Closed polylines and non-associative solid hatches share the same boundary.
+// Coordinates are full-precision millimetres, in CAD modelspace (Y up).
+const n=value=>{
+  if(!Number.isFinite(value))throw new Error("Invalid CAD coordinate");
+  return String(Math.abs(value)<1e-10?0:Number(value.toFixed(9)));
+};
+const safeText=value=>String(value??"").replace(/[\r\n\u0000-\u001f]/g," ");
 
 export function exportDXF(layout) {
-  const parts = [...dxfHeader()];
+  const parts=[];
+  let nextHandle=0x1000;
+  const add=(...pairs)=>parts.push(...pairs.map(String));
+  const entity=(type,layer,subclass)=>{
+    add(0,type,5,(nextHandle++).toString(16).toUpperCase(),330,MODEL_SPACE_HANDLE,
+      100,"AcDbEntity",8,layer,100,subclass);
+  };
+  const polyline=(vertices,layer)=>{
+    entity("LWPOLYLINE",layer,"AcDbPolyline");
+    add(90,vertices.length,70,1,43,0);
+    for(const [x,y,b] of vertices)add(10,n(x),20,n(y),42,n(b||0));
+  };
+  const hatch=(boundaries,layer)=>{
+    entity("HATCH",layer,"AcDbHatch");
+    add(10,0,20,0,30,0,210,0,220,0,230,1,2,"SOLID",70,1,71,0,91,boundaries.length);
+    boundaries.forEach((vertices,i)=>{
+      add(92,i===0?3:2,72,1,73,1,93,vertices.length);
+      for(const [x,y,b] of vertices)add(10,n(x),20,n(y),42,n(b||0));
+      add(97,0);
+    });
+    add(75,0,76,1,98,0);
+  };
+  const filled=(boundaries,layer)=>{
+    hatch(boundaries,layer);
+    for(const boundary of boundaries)polyline(boundary,layer);
+  };
+  const txt=(label,left,right,baseline,height,layer,style)=>{
+    if(!label||!(right>left)||!(height>0))return;
+    entity("TEXT",layer,"AcDbText");
+    // FIT justification uses two alignment points and preserves the nominal
+    // height while fitting the editable word to its allocated horizontal span.
+    add(10,n(left),20,n(baseline),30,0,40,n(height),1,safeText(label),50,0,
+      41,1,7,style,72,5,11,n(right),21,n(baseline),31,0,100,"AcDbText",73,0);
+  };
 
-  parts.push(...rectangle(0, 0, layout.widthMM, layout.heightMM, "PANEL"));
+  const x=layout.xHeightMM,width=layout.widthX*x,height=layout.heightX*x;
+  const color=getSignColor(layout.signColor);
+  const face=SIGN_COLORS[color].face;
+  if(!(x>0&&width>0&&height>0))throw new Error("Invalid sign dimensions");
+  const radius=S.cornerRadiusX*x,rim=S.outerRimX*x,border=S.borderWidthX*x;
+  const rectAt=inset=>roundedRectangle(inset,inset,width-2*inset,height-2*inset,Math.max(0,radius-inset));
+  // Draw the face first. The white annulus is inset by the colored rim.
+  filled([rectAt(0)],"SIGN_PANEL");
+  filled([rectAt(rim),rectAt(rim+border)],"SIGN_BORDER");
 
-  for (const element of layout.elements) {
-    const x = Math.round(element.xX * layout.xHeightMM);
-    const y = Math.round((layout.heightX - element.yX - element.heightX) * layout.xHeightMM);
-    const w = Math.round(element.widthX * layout.xHeightMM);
-    const h = Math.round(element.heightX * layout.xHeightMM);
+  let context;
+  try{context=typeof document!=="undefined"?document.createElement("canvas").getContext("2d"):null;}catch{}
+  function calibratedHeight(element){
+    // Same cap/Alef-height constraint as the preview. The CAD viewer's
+    // actual glyph metrics depend on its installed TrueType font.
+    const target=element.fontSizeX||1.4;
+    if(context){
+      try{
+        const arabic=element.language==="arabic";
+        context.font=arabic?"800 100px Tahoma, Noto Sans Arabic, Arial, sans-serif":"800 100px Arial, Helvetica, sans-serif";
+        context.direction=arabic?"rtl":"ltr";
+        context.textAlign="center";context.textBaseline="alphabetic";
+        const ref=context.measureText(arabic?"ا":"H");
+        const glyph=ref.actualBoundingBoxAscent+ref.actualBoundingBoxDescent;
+        const measured=context.measureText(element.label);
+        if(glyph>0){
+          const above=measured.actualBoundingBoxAscent*target/glyph;
+          const below=measured.actualBoundingBoxDescent*target/glyph;
+          return target*Math.min(1,element.baselineX/Math.max(above,1e-9),(element.heightX-element.baselineX)/Math.max(below,1e-9))*x;
+        }
+      }catch{}
+    }
+    return target*x;
+  }
 
-    if (element.type === "text" || element.type === "route") {
-      parts.push(...text(element.label || "", x, y + h / 2, Math.round((element.fontSizeX || 0.8) * layout.xHeightMM), element.type.toUpperCase()));
-    } else {
-      parts.push(...rectangle(x, y, w, h, "ARROW_PLACEHOLDER"));
-      parts.push(...text(`ARROW ${element.arrowCode || ""}`, x, y + h / 2, Math.round(0.35 * layout.xHeightMM), "ARROW_LABEL"));
+  function legend(element,layer){
+    const arabic=element.language==="arabic",style=arabic?"SIGN_ARABIC":"SIGN_ENGLISH";
+    const baseline=(layout.heightX-element.yX-element.baselineX)*x;
+    const words=element.words||[{label:element.label,widthX:element.widthX}];
+    let cursor=arabic?element.xX+element.widthX:element.xX;
+    const nominalHeight=calibratedHeight(element);
+    for(const word of words){
+      if(!(word.widthX>0))continue;
+      const left=arabic?cursor-word.widthX:cursor;
+      txt(word.label,left*x,(left+word.widthX)*x,baseline,nominalHeight,layer,style);
+      cursor+=(arabic?-1:1)*(word.widthX+S.wordSpacingX);
     }
   }
 
-  parts.push(...dxfFooter());
-  return parts.join("\n");
+  for(const element of layout.elements){
+    if(element.type==="arrow"){
+      filled([arrowPolyline(element,layout)],"SIGN_ARROW");
+    }else if(element.type==="text"){
+      legend(element,element.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
+    }else if(element.type==="route"){
+      const left=element.xX*x,bottom=(layout.heightX-element.yX-element.heightX)*x;
+      const w=element.widthX*x,h=element.heightX*x,halfStroke=0.04*x,rr=0.18*x;
+      filled([
+        roundedRectangle(left-halfStroke,bottom-halfStroke,w+2*halfStroke,h+2*halfStroke,rr+halfStroke),
+        roundedRectangle(left+halfStroke,bottom+halfStroke,w-2*halfStroke,h-2*halfStroke,rr-halfStroke)
+      ],"SIGN_ROUTE");
+      legend({...element,xX:element.xX+0.25,widthX:element.widthX-0.5},"SIGN_ROUTE");
+    }
+  }
+  const values={
+    "__HANDSEED__":(nextHandle+1).toString(16).toUpperCase(),
+    "__WIDTH__":n(width),"__HEIGHT__":n(height),
+    "__VIEW_X__":n(width/2),"__VIEW_Y__":n(height/2),
+    "__VIEW_HEIGHT__":n(Math.max(height,width/1.34)*1.15),
+    "__ACI__":color==="blue"?"5":"3",
+    "__COLOR__":String(parseInt(face.slice(1),16))
+  };
+  const prefix=DXF_PREFIX.replace(/__[A-Z_]+__/g,key=>values[key]??key);
+  return prefix+parts.join("\n")+"\n"+DXF_SUFFIX;
 }
 
 export function downloadTextFile(filename, content, mimeType = "text/plain") {

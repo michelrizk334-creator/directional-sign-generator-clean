@@ -15,10 +15,12 @@ js/components/renderInputs.js
 js/components/renderOutput.js
 js/components/renderSign2D.js
 js/components/renderSign3D.js
+js/data/dxfTemplate.js
 js/data/kuwaitArrows.js
 js/data/sampleSign.js
 js/lib/signProject.js
 js/lib/standaloneProject.js
+js/lib/cadGeometry.js
 js/lib/exportDXF.js
 js/lib/generate3DSign.js
 js/lib/generateSignLayout.js
