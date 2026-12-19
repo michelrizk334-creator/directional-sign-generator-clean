@@ -42,5 +42,6 @@ export const SIGN_SPACING_RULES_X = Object.freeze({
 
 export const SIGN_BORDER_RULES_X = Object.freeze({
   width: 0.25,
+  outerRim: 0.05, // User-specified coloured perimeter outside the white border.
   cornerRadius: 0.75,
 });

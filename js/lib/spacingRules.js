@@ -1,6 +1,6 @@
 import { SIGN_SPACING_RULES_X as S, SIGN_BORDER_RULES_X as B } from "../data/letteringRules.js";
 export const spacingRules={
-  borderWidthX:B.width, cornerRadiusX:B.cornerRadius,
+  borderWidthX:B.width, outerRimX:B.outerRim, cornerRadiusX:B.cornerRadius,
   horizontalBorderSpacingX:S.horizontalBorderToLegend,
   verticalBorderSpacingX:S.verticalBorderToLegend,
   wordSpacingX:S.sameLanguageWords,

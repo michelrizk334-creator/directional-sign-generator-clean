@@ -10,8 +10,8 @@ export function generateSignLayout(destinations,settings){
   const xHeightMM=Number.isFinite(requested)&&requested>0?requested:1;
   const requestedGap=Number(settings.arrowCitySpacingX ?? S.textToArrowSpacingX);
   const arrowCitySpacingX=Number.isFinite(requestedGap)&&requestedGap>=0&&settings.arrowCitySpacingX!==""?requestedGap:S.textToArrowSpacingX;
-  const marginX=S.borderWidthX+S.verticalBorderSpacingX;
-  const marginY=S.borderWidthX+S.horizontalBorderSpacingX;
+  const marginX=S.outerRimX+S.borderWidthX+S.verticalBorderSpacingX;
+  const marginY=S.outerRimX+S.borderWidthX+S.horizontalBorderSpacingX;
   const raisedDepthX=Math.max(0,Number(settings.raisedDepthX)||0);
   const boardThicknessX=Math.max(0,Number(settings.boardThicknessX)||0);
   const warnings=new Set();
@@ -167,7 +167,7 @@ export function generateSignLayout(destinations,settings){
     yX+=g.heightX+S.rowGapX;
   }
   const signColor=getSignColor(settings.signColor);
-  return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,arrowCitySpacingX,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
+  return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,arrowCitySpacingX,outerRimX:S.outerRimX,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
     boardThicknessX,boardThicknessMM:toMM(boardThicknessX,xHeightMM),raisedDepthX,raisedDepthMM:toMM(raisedDepthX,xHeightMM),
     rowHeightX:Math.max(0,...groups.map(g=>g.heightX)),warnings:[...warnings],elements};
 }
