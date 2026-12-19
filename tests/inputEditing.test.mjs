@@ -60,7 +60,7 @@ test("typing and editing preserve the original input elements while refreshing t
     const color=controls["#sign-color"];
     color.change({target:{value:"blue"}});
     assert.equal(renderCount,1);
-    assert.match(roots["sign-preview-2d"].innerHTML,/fill="#0055a4"/);
+    assert.match(roots["sign-preview-2d"].innerHTML,/fill="#0029a6"/);
     controls["#add-destination"].click();
     assert.equal(renderCount,2);
   }finally{
