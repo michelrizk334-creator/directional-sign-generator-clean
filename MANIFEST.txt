@@ -9,6 +9,7 @@ Files:
 index.html
 css/styles.css
 js/app.js
+js/components/projectManager.js
 js/components/renderArrowPreview.js
 js/components/renderInputs.js
 js/components/renderOutput.js
@@ -16,6 +17,8 @@ js/components/renderSign2D.js
 js/components/renderSign3D.js
 js/data/kuwaitArrows.js
 js/data/sampleSign.js
+js/lib/signProject.js
+js/lib/standaloneProject.js
 js/lib/exportDXF.js
 js/lib/generate3DSign.js
 js/lib/generateSignLayout.js

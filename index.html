@@ -20,6 +20,37 @@
         <div class="hero-badge">Content → x-rules → 3D sign</div>
       </header>
 
+      <section class="panel project-panel" id="project-panel" aria-label="Sign project">
+        <div class="project-heading">
+          <h2>Sign project</h2>
+          <p id="project-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="project-controls">
+          <label>
+            Sign name
+            <input id="project-name" type="text" maxlength="120" placeholder="Untitled sign" />
+          </label>
+          <div class="project-actions">
+            <button id="new-sign" type="button" class="secondary-button">New Sign</button>
+            <button id="save-sign" type="button" class="primary-button">Save Sign</button>
+            <button id="save-sign-as" type="button" class="secondary-button">Save As</button>
+            <button id="download-project" type="button" class="secondary-button">Download JSON</button>
+            <button id="load-project" type="button" class="secondary-button">Load JSON</button>
+            <button id="export-standalone" type="button" class="secondary-button">Export Standalone HTML</button>
+            <input id="project-file" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+        <div class="project-library" id="project-library">
+          <label>
+            Saved signs
+            <select id="saved-signs"><option value="">No saved signs yet</option></select>
+          </label>
+          <button id="load-saved-sign" type="button" class="secondary-button" disabled>Load Sign</button>
+          <button id="delete-saved-sign" type="button" class="danger-button" disabled>Delete saved</button>
+        </div>
+        <p id="project-storage-note">Saved signs are stored in this browser on this device. Download JSON to back up or share an editable sign.</p>
+      </section>
+
       <section class="workspace">
         <aside id="input-panel" class="panel input-panel"></aside>
 
@@ -58,7 +89,7 @@
                 <p>Phase 1 exports a basic CAD-ready DXF placeholder and a full JSON layout record.</p>
               </div>
               <div class="export-actions">
-                <button id="export-json" type="button" class="secondary-button">Export JSON</button>
+                <button id="export-json" type="button" class="secondary-button">Export Layout JSON</button>
                 <button id="export-dxf" type="button" class="secondary-button">Export DXF</button>
               </div>
             </div>

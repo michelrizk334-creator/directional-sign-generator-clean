@@ -20,7 +20,7 @@ test("typing and editing preserve the original input elements while refreshing t
   const roots={"input-panel":inputPanel};
   const prev=globalThis.document;
   globalThis.document={
-    getElementById(id){return roots[id]??=control("");},
+    getElementById(id){if(["project-panel","standalone-project"].includes(id))return null;return roots[id]??=control("");},
     createElement(tag){return tag==="canvas"?{getContext(){return null;}}:{};}
   };
   try{

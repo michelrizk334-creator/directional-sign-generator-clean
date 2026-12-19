@@ -344,3 +344,26 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Project controls use the existing app palette and button styles. */
+.project-panel { margin-bottom: 22px; }
+.project-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.project-heading h2 { margin: 0; font-size: 22px; }
+#project-status { color: var(--muted); margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+#project-status[data-error="true"] { color: #8a1f11; }
+.project-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-top: 16px; }
+.project-controls > label { flex: 1 1 220px; min-width: 0; max-width: 380px; }
+.project-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.project-actions .primary-button { width: auto; }
+.project-library { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.project-library > label { flex: 1 1 260px; min-width: 0; max-width: 500px; }
+.project-library select { text-overflow: ellipsis; }
+#project-storage-note { font-size: 13px; line-height: 1.4; color: var(--muted); margin: 12px 0 0; }
+.project-panel [hidden] { display: none !important; }
+.project-panel button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 560px) {
+  .project-controls > label, .project-library > label { max-width: none; }
+  .project-actions { width: 100%; }
+  .project-actions button { flex: 1 1 135px; }
+}

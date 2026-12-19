@@ -6,11 +6,15 @@ import { renderInputs } from "./components/renderInputs.js";
 import { renderOutput } from "./components/renderOutput.js";
 import { renderSign2D } from "./components/renderSign2D.js";
 import { renderSign3D } from "./components/renderSign3D.js";
+import { initProjectManager } from "./components/projectManager.js";
+import { readEmbeddedProject } from "./lib/standaloneProject.js";
 
+const embeddedProject = readEmbeddedProject();
 const state = {
-  settings: { ...defaultSettings },
-  destinations: sampleDestinations.map((destination) => ({ ...destination }))
+  settings: { ...(embeddedProject?.settings ?? defaultSettings) },
+  destinations: (embeddedProject?.destinations ?? sampleDestinations).map((destination) => ({ ...destination }))
 };
+let projects;
 
 const roots = {
   inputPanel: document.getElementById("input-panel"),
@@ -47,20 +51,24 @@ function renderInputPanel() {
   renderInputs(roots.inputPanel, state, {
     updateSettings: (patch) => {
       state.settings = { ...state.settings, ...patch };
+      projects?.markChanged();
       renderPreviews();
     },
     updateDestination: (index, field, value) => {
       if (state.destinations[index][field] === value) return;
       state.destinations[index] = { ...state.destinations[index], [field]: value };
+      projects?.markChanged();
       renderPreviews();
     },
     addDestination: () => {
       state.destinations = [...state.destinations, newDestination()];
+      projects?.markChanged();
       render();
     },
     removeDestination: (index) => {
       state.destinations = state.destinations.filter((_, itemIndex) => itemIndex !== index);
       if (state.destinations.length === 0) state.destinations = [newDestination()];
+      projects?.markChanged();
       render();
     }
   });
@@ -91,4 +99,19 @@ roots.exportDxf.addEventListener("click", () => {
   downloadTextFile("directional-sign-phase-1.dxf", exportDXF(layout), "application/dxf");
 });
 
+projects = initProjectManager(document.getElementById("project-panel"), {
+  initialName: embeddedProject?.name,
+  offline: !!embeddedProject,
+  getState: () => state,
+  replaceState: (project) => {
+    state.settings = {...project.settings};
+    state.destinations = project.destinations.map(destination => ({...destination}));
+    render();
+  },
+  newSign: () => {
+    state.settings = {...defaultSettings};
+    state.destinations = [newDestination()];
+    render();
+  }
+});
 render();

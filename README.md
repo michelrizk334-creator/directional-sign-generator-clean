@@ -93,3 +93,31 @@ Numerical regression tests (Node.js 22+):
 ```sh
 node --test tests/layout.test.mjs
 ```
+
+## Saving and reopening projects
+
+The **Sign project** panel preserves all editable inputs separately from the CAD
+layout export.
+
+- **Save Sign** saves a named editable project to this browser's local storage.
+  Loading a saved project and saving it again updates the same entry.
+- **Save As** creates a separate named copy.
+- **Load Sign** restores a selected local project. **New Sign** starts with
+  default settings and one empty destination.
+- **Download JSON** creates a portable, versioned project file; **Load JSON**
+  reopens it, including in a newer website version which supports its format.
+  The existing **Export Layout JSON** and **Export DXF** are unchanged and serve
+  CAD preparation, not editable project restoration.
+- **Export Standalone HTML** packages the selected sign, styles and the current
+  editor modules into one editable HTML document. Open the downloaded file
+  directly in a modern browser, without a server or internet connection.
+  In that offline editor, Save Sign downloads a JSON file and Export Standalone
+  HTML creates another self-contained copy. The website's local library is not
+  synchronized with standalone files.
+
+Local browser storage is device/browser-specific, not cloud storage; clearing
+site data removes it. Keep JSON backups for important designs. Standalone HTML
+uses the code version at export time and does not update itself. The existing
+Phase 1 geometry and export limitations still apply.
+
+Run all automated tests with `node --test tests/*.test.mjs`.
