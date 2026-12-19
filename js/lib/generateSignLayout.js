@@ -10,6 +10,8 @@ export function generateSignLayout(destinations,settings){
   const xHeightMM=Number.isFinite(requested)&&requested>0?requested:1;
   const requestedGap=Number(settings.arrowCitySpacingX ?? S.textToArrowSpacingX);
   const arrowCitySpacingX=Number.isFinite(requestedGap)&&requestedGap>=0&&settings.arrowCitySpacingX!==""?requestedGap:S.textToArrowSpacingX;
+  const requestedIncrease=Number(settings.sharedArrowIncreaseFactor ?? 1);
+  const sharedArrowIncreaseFactor=Number.isFinite(requestedIncrease)&&requestedIncrease>=1?requestedIncrease:1;
   const marginX=S.outerRimX+S.borderWidthX+S.verticalBorderSpacingX;
   const marginY=S.outerRimX+S.borderWidthX+S.horizontalBorderSpacingX;
   const raisedDepthX=Math.max(0,Number(settings.raisedDepthX)||0);
@@ -84,7 +86,12 @@ export function generateSignLayout(destinations,settings){
 
   // Measure horizontal space and the complete vertical Arabic+English stack.
   for(const g of groups){
-    const size=g.arrowRow?.size;
+    const originalSize=g.arrowRow?.size;
+    // Count destinations with actual city legends, not individual languages
+    // or empty/route-only rows. Keep single-city arrows at catalog size.
+    const increase=g.rows.filter(row=>row.legends.length>0).length>1?sharedArrowIncreaseFactor:1;
+    g.arrowSize=originalSize?{...originalSize,widthX:originalSize.widthX*increase,heightX:originalSize.heightX*increase}:null;
+    const size=g.arrowSize;
     const column=arrowColumns[g.side];
     g.arrowOffsetX=size?column.offsetX:0;
     g.alignToColumn=!!size&&column.hasLegend;
@@ -128,7 +135,7 @@ export function generateSignLayout(destinations,settings){
   for(const g of groups){
     const groupStartIndex=elements.length;
     const owner=g.arrowRow;
-    const size=owner?.size;
+    const size=g.arrowSize;
     const textX=marginX,arrowX=marginX+g.arrowOffsetX;
     const baseY=yX+g.shiftY;
     if(owner){
@@ -167,7 +174,7 @@ export function generateSignLayout(destinations,settings){
     yX+=g.heightX+S.rowGapX;
   }
   const signColor=getSignColor(settings.signColor);
-  return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,arrowCitySpacingX,outerRimX:S.outerRimX,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
+  return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,arrowCitySpacingX,sharedArrowIncreaseFactor,outerRimX:S.outerRimX,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
     boardThicknessX,boardThicknessMM:toMM(boardThicknessX,xHeightMM),raisedDepthX,raisedDepthMM:toMM(raisedDepthX,xHeightMM),
     rowHeightX:Math.max(0,...groups.map(g=>g.heightX)),warnings:[...warnings],elements};
 }

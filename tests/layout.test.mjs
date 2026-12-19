@@ -347,3 +347,77 @@ test("a 0.05x coloured rim surrounds the white border without consuming legend c
     near(b,0.25);near(r+x,0.75);
   }
 });
+
+test("increase factor scales only shared city arrows uniformly and preserves gaps, centering and alignment",()=>{
+  for(const side of ["left","right"])for(const {code} of kuwaitArrows){
+    const rows=[
+      {id:"a",arrowCode:code,english:"ONE",arabic:"مدينة",routeNumber:"40",textSide:side,showArrow:"yes"},
+      {id:"b",arrowCode:"501",english:"THE LONGEST DESTINATION",arabic:"ماروتا سيتي",routeNumber:"",textSide:side,showArrow:"no"},
+      {id:"c",arrowCode:"506",english:"THREE",arabic:"ثلاثة",routeNumber:"",textSide:side,showArrow:"yes"},
+      {id:"d",arrowCode:"501",english:"",arabic:"",routeNumber:"",textSide:side,showArrow:"no"}
+    ];
+    const settings={...defaultSettings,xHeightMM:150,arrowCitySpacingX:1.35};
+    const original=generateSignLayout(rows,settings);
+    for(const factor of [1,1.5,2.25,8]){
+      const l=generateSignLayout(rows,{...settings,sharedArrowIncreaseFactor:factor});
+      const byId=id=>l.elements.find(e=>e.id===id);
+      const a=byId("a-arrow"),c=byId("c-arrow"),originalArrow=original.elements.find(e=>e.id===a.id);
+      near(a.widthX,originalArrow.widthX*factor);
+      near(a.heightX,originalArrow.heightX*factor);
+      near(c.widthX,3);near(c.heightX,3.5);
+      assert.equal(a.arrowCode,code);
+      const texts=l.elements.filter(e=>e.type==="text"&&/^[ab]-/.test(e.id));
+      const top=Math.min(...texts.map(e=>e.yX)),bottom=Math.max(...texts.map(e=>e.yX+e.heightX));
+      near(a.yX+a.heightX/2,(top+bottom)/2);
+      near(side==="left"?a.xX-Math.max(...texts.map(e=>e.xX+e.widthX)):Math.min(...texts.map(e=>e.xX))-a.xX-a.widthX,1.35);
+      near(side==="left"?a.xX:a.xX+a.widthX,side==="left"?c.xX:c.xX+c.widthX);
+      for(const e of l.elements){
+        assert.ok(e.xX>=0.8-1e-8&&e.yX>=0.8-1e-8&&e.xX+e.widthX<=l.widthX-0.8+1e-8&&e.yX+e.heightX<=l.heightX-0.8+1e-8);
+        if(e.type==="text")near(side==="left"?e.xX:l.widthX-e.xX-e.widthX,0.8);
+      }
+      for(let i=0;i<l.elements.length;i++)for(let j=i+1;j<l.elements.length;j++){
+        const u=l.elements[i],v=l.elements[j];
+        assert.ok(u.xX+u.widthX<=v.xX+1e-8||v.xX+v.widthX<=u.xX+1e-8||u.yX+u.heightX<=v.yX+1e-8||v.yX+v.heightX<=u.yX+1e-8);
+      }
+      assert.ok(l.widthX>=original.widthX-1e-8&&l.heightX>=original.heightX-1e-8);
+      const root={};renderSign2D(root,l);
+      assert.ok(root.innerHTML.includes('width="'+a.widthX+'" height="'+a.heightX+'" viewBox="'+getArrowGeometry(code).viewBox+'"'));
+    }
+  }
+});
+
+test("increase factor defaults to one, rejects invalid input and does not count languages as cities",()=>{
+  const rows=[
+    {id:"a",arrowCode:"511",english:"ONE",arabic:"مدينة",routeNumber:"",textSide:"left",showArrow:"yes"},
+    {id:"b",english:"",arabic:"",routeNumber:"40",textSide:"left",showArrow:"no"}
+  ];
+  const base=generateSignLayout(rows,defaultSettings);
+  for(const factor of [undefined,"",null,0,-1,0.9,NaN,Infinity,"bad",2.5]){
+    const l=generateSignLayout(rows,{...defaultSettings,sharedArrowIncreaseFactor:factor});
+    assert.deepEqual(l.elements,base.elements);
+    near(l.widthX,base.widthX);near(l.heightX,base.heightX);
+    if(factor!==2.5)near(l.sharedArrowIncreaseFactor,1);
+  }
+  const shared=[rows[0],{...rows[1],english:"TWO"}];
+  for(const factor of ["",0.5,-1,NaN,Infinity]){
+    assert.deepEqual(generateSignLayout(shared,{...defaultSettings,sharedArrowIncreaseFactor:factor}),generateSignLayout(shared,defaultSettings));
+  }
+});
+
+test("Increase factor input accepts decimals and restores invalid entries",()=>{
+  const controls={};
+  const root={querySelector(sel){return controls[sel]??={addEventListener(type,fn){this[type]=fn;}};},querySelectorAll(){return [];}};
+  let patch;
+  const settings={...defaultSettings,sharedArrowIncreaseFactor:1.7};
+  renderInputs(root,{settings,destinations:[]},{updateSettings(p){patch=p;},addDestination(){}});
+  assert.match(root.innerHTML,/Increase factor/);
+  assert.match(root.innerHTML,/id="shared-arrow-increase-factor" type="number" min="1" step="any" value="1.7"/);
+  controls["#shared-arrow-increase-factor"].change({target:{value:"2.35"}});
+  assert.deepEqual(patch,{sharedArrowIncreaseFactor:2.35});
+  for(const value of ["","0.5","-1","Infinity"]){
+    const target={value};
+    controls["#shared-arrow-increase-factor"].change({target});
+    near(Number(target.value),1.7);
+    assert.deepEqual(patch,{sharedArrowIncreaseFactor:2.35});
+  }
+});

@@ -5,6 +5,7 @@ export const defaultSettings = {
   layoutType: "4-10",
   signColor: "green",
   arrowCitySpacingX: SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal,
+  sharedArrowIncreaseFactor: 1,
   boardThicknessX: 0.4,
   raisedDepthX: 0.05
 };

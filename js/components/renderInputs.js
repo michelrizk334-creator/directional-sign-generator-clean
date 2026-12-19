@@ -96,6 +96,11 @@ export function renderInputs(root, state, handlers) {
         <input id="arrow-city-spacing" type="number" min="0" step="any" value="${state.settings.arrowCitySpacingX ?? SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal}" />
       </label>
       <label>
+        Increase factor
+        <input id="shared-arrow-increase-factor" type="number" min="1" step="any" value="${state.settings.sharedArrowIncreaseFactor ?? 1}" title="Size multiplier for arrows shared by two or more city names" aria-describedby="shared-arrow-increase-help" />
+        <small id="shared-arrow-increase-help">Shared arrows only (1 = original size)</small>
+      </label>
+      <label>
         Board thickness (x)
         <input id="board-thickness" type="number" min="0" step="0.05" value="${state.settings.boardThicknessX}" />
       </label>
@@ -130,6 +135,15 @@ export function renderInputs(root, state, handlers) {
       handlers.updateSettings({ arrowCitySpacingX: value });
     } else {
       event.target.value = state.settings.arrowCitySpacingX ?? SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal;
+    }
+  });
+  root.querySelector("#shared-arrow-increase-factor").addEventListener("change", (event) => {
+    const raw = event.target.value;
+    const value = Number(raw);
+    if (raw.trim() !== "" && Number.isFinite(value) && value >= 1) {
+      handlers.updateSettings({ sharedArrowIncreaseFactor: value });
+    } else {
+      event.target.value = state.settings.sharedArrowIncreaseFactor ?? 1;
     }
   });
   root.querySelector("#board-thickness").addEventListener("input", (event) => {
