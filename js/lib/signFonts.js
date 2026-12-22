@@ -2,6 +2,7 @@ import { readSansTTF, readSarbSHX } from "./localFontGlyphs.js";
 import { sarbWord, sarbScaleY } from "./sarbText.js";
 
 const fonts={english:null,arabic:null};
+const fontBytes={english:null,arabic:null};
 const files={english:"sanssb__.ttf",arabic:"sarb.shx"};
 const key="directional-sign-local-font-v1-";
 const parser={english:readSansTTF,arabic:readSarbSHX};
@@ -11,6 +12,10 @@ function encode(b){const bytes=new Uint8Array(b);let binary="";for(let i=0;i<byt
 export function setLocalSignFont(language,buffer){
   if(!Object.hasOwn(parser,language))throw Error("Unknown font.");
   fonts[language]=parser[language](buffer);
+  fontBytes[language]=buffer.slice(0);
+}
+export function getLocalFontFiles(){
+  return Object.keys(files).filter(lang=>fontBytes[lang]).map(lang=>({name:files[lang],bytes:new Uint8Array(fontBytes[lang].slice(0))}));
 }
 function englishWord(label){
   const font=fonts.english;if(!font)return null;
@@ -97,7 +102,7 @@ export function initLocalFonts(doc,onChange){
   });
   clear.addEventListener("click",()=>{
     for(const lang of Object.keys(fonts)){
-      fonts[lang]=null;try{localStorage.removeItem(key+lang);}catch{}
+      fonts[lang]=null;fontBytes[lang]=null;try{localStorage.removeItem(key+lang);}catch{}
     }
     notice="Local font files removed.";onChange();
   });

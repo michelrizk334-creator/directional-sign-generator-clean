@@ -1,0 +1,36 @@
+name: Build Civil 3D sign importer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'cad/**'
+      - '.github/workflows/civil3d-dll.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2024, 2025, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile importer
+        run: dotnet build cad/DirectionalSignImporter.csproj -c Release -p:CadYear=${{ matrix.year }} -o compiled
+      - name: Package DLL only and instructions
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path distribution
+          Copy-Item "compiled/DirectionalSignImporter-${{ matrix.year }}.dll" distribution/
+          Copy-Item cad/README.md distribution/
+          Get-FileHash "distribution/DirectionalSignImporter-${{ matrix.year }}.dll"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DirectionalSignImporter-Civil3D-${{ matrix.year }}
+          path: distribution/
+          if-no-files-found: error

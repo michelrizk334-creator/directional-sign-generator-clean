@@ -8,7 +8,9 @@ import { renderSign2D } from "./components/renderSign2D.js";
 import { renderSign3D } from "./components/renderSign3D.js";
 import { initProjectManager } from "./components/projectManager.js";
 import { readEmbeddedProject } from "./lib/standaloneProject.js";
-import { initLocalFonts, updateFontStatus } from "./lib/signFonts.js";
+import { initLocalFonts, updateFontStatus, getLocalFontFiles } from "./lib/signFonts.js";
+import { createProject, projectFilename } from "./lib/signProject.js";
+import { createCivil3DPackage, downloadPackage } from "./lib/civil3dPackage.js";
 
 const embeddedProject = readEmbeddedProject();
 const state = {
@@ -100,6 +102,22 @@ roots.exportJson.addEventListener("click", () => {
 roots.exportDxf.addEventListener("click", () => {
   const { layout } = getGeneratedData();
   downloadTextFile("directional-sign.dxf", exportDXF(layout), "application/dxf");
+});
+
+document.getElementById("export-civil3d")?.addEventListener("click", () => {
+  const status = document.getElementById("civil3d-export-status");
+  try {
+    const { layout } = getGeneratedData();
+    const project = createProject(document.getElementById("project-name")?.value || "Directional sign", state.settings, state.destinations);
+    const fonts = getLocalFontFiles();
+    // Explicit export includes only local, user-supplied font files.
+    if (fonts.length < 2) throw new Error("Load SANSSB__.TTF and sarb.shx using Load local CAD fonts before exporting the Civil 3D package.");
+    if (!window.confirm("Include your locally loaded font files in this ZIP for licensed use on your CAD workstation? The files are not uploaded to the website.")) return;
+    downloadPackage(projectFilename(project.name + "-civil3d", "zip"), createCivil3DPackage(layout, project, fonts));
+    status.textContent = "Package downloaded. Open Civil 3D, NETLOAD the matching DLL, and run IMPORTSIGN.";
+  } catch (error) {
+    status.textContent = error.message || String(error);
+  }
 });
 
 projects = initProjectManager(document.getElementById("project-panel"), {
