@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { sarbWord,sarbCADPlacement } from "../js/lib/sarbText.js";
+import { SARB_CODES,SARB_METRICS,SARB_SHX_ABOVE } from "../js/data/sarbEncoding.js";
+import { generateSignLayout } from "../js/lib/generateSignLayout.js";
+import { defaultSettings } from "../js/data/sampleSign.js";
+import { exportDXF } from "../js/lib/exportDXF.js";
+
+test("reference DXF destination strings match exactly, using logical input direction",()=>{
+  assert.equal(sarbWord("قطنا").encoded,"r'kh");
+  assert.equal(sarbWord("القنيطرة").encoded,"Hgrkd'vM");
+  assert.equal(sarbWord("قطنا").advance,-348);
+  assert.deepEqual(sarbWord("لا").codes,[66]);
+  assert.deepEqual(sarbWord("بلا").codes,[102,98]);
+  assert.deepEqual(sarbWord("123").codes,[49,50,51]);
+  assert.equal(sarbWord("أ1"),null);
+  assert.equal(sarbWord("پ"),null);
+});
+test("SARB CAD text bounds fit allocated word span and vertical tile on both sides",()=>{
+  for(const side of ["left","right"]){
+    const layout=generateSignLayout([{id:"a",arabic:"قطنا القنيطرة",english:"QATANA",textSide:side,arrowCode:"501",showArrow:"yes"}],defaultSettings);
+    const e=layout.elements.find(e=>e.language==="arabic");let right=e.xX+e.widthX;
+    for(const word of e.words){
+      const left=right-word.widthX,m=sarbWord(word.label),p=sarbCADPlacement(word,e,left);
+      const sy=p.heightX/SARB_SHX_ABOVE,sx=sy*p.widthFactor;
+      assert.ok(Math.abs(p.insertX+m.minX*sx-left)<1e-8);
+      assert.ok(Math.abs(p.insertX+m.maxX*sx-right)<1e-8);
+      assert.ok(e.baselineX-m.maxY*sy>=-1e-8);
+      assert.ok(e.baselineX-m.minY*sy<=e.heightX+1e-8);
+      right=left-1;
+    }
+    const dxf=exportDXF(layout);
+    assert.ok(dxf.includes("\n1\nr'kh\n"));
+    assert.ok(dxf.includes("\n1\nHgrkd'vM\n"));
+  }
+});
+test("known contextual codes have metrics; unsupported words get an explicitly named fallback",()=>{
+  for(const codes of Object.values(SARB_CODES))for(const c of codes)if(c!==null)assert.ok(SARB_METRICS[c]);
+  const l=generateSignLayout([{id:"a",arabic:"پ",english:"A",textSide:"left",showArrow:"no"}],defaultSettings);
+  const dxf=exportDXF(l);
+  assert.match(dxf,/\n1\nپ\n[\s\S]*?\n7\nSIGN_ARABIC_UNICODE\n/);
+});
+
+test("invalid font files are rejected; original fonts can be tested locally without redistribution",async()=>{
+  const {readSansTTF,readSarbSHX}=await import("../js/lib/localFontGlyphs.js");
+  assert.throws(()=>readSansTTF(new ArrayBuffer(32)));
+  assert.throws(()=>readSarbSHX(new ArrayBuffer(32)));
+  if(!process.env.SIGN_FONTS_DIR)return;
+  const {readFile}=await import("node:fs/promises");
+  const buf=async name=>{const b=await readFile(process.env.SIGN_FONTS_DIR+"/"+name);return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);};
+  const sarb=readSarbSHX(await buf("sarb.shx")),english=readSansTTF(await buf("SANSSB__.TTF"));
+  for(const [id,m] of Object.entries(SARB_METRICS)){
+    const g=sarb.glyph(Number(id));
+    assert.equal(g.advance,m[0]);
+    const points=[...g.path.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(v=>[+v[1],+v[2]]);
+    assert.deepEqual([Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),
+      Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))],m.slice(1));
+  }
+  for(const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-()")assert.ok(english.glyph(c)?.path);
+  const {setLocalSignFont,localLegendWord}=await import("../js/lib/signFonts.js");
+  setLocalSignFont("english",await buf("SANSSB__.TTF"));
+  setLocalSignFont("arabic",await buf("sarb.shx"));
+  const l=generateSignLayout([{id:"a",arabic:"قطنا",english:"QATANA",textSide:"right",showArrow:"no"}],defaultSettings);
+  for(const e of l.elements.filter(e=>e.type==="text")){
+    const w=e.words[0],markup=localLegendWord(e,w,e.xX,e.yX+e.baselineX);
+    assert.match(markup,/<path/);
+    assert.match(markup,e.language==="arabic"?/SARB/:/SansSerif Bold/);
+  }
+});

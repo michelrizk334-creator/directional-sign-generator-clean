@@ -2,6 +2,7 @@ import { DXF_PREFIX, DXF_SUFFIX, MODEL_SPACE_HANDLE } from "../data/dxfTemplate.
 import { SIGN_COLORS, getSignColor } from "../data/signColors.js";
 import { spacingRules as S } from "./spacingRules.js";
 import { arrowPolyline, roundedRectangle } from "./cadGeometry.js";
+import { sarbCADPlacement } from "./sarbText.js";
 
 // Closed polylines and non-associative solid hatches share the same boundary.
 // Coordinates are full-precision millimetres, in CAD modelspace (Y up).
@@ -47,6 +48,13 @@ export function exportDXF(layout) {
       41,1,7,style,72,5,11,n(right),21,n(baseline),31,0,100,"AcDbText",73,0);
   };
 
+  // SARB is a negative-advance legacy font. A native TEXT entity at the
+  // calculated right-side origin preserves its true writing direction.
+  const sarbText=(placement,baseline,layer)=>{
+    entity("TEXT",layer,"AcDbText");
+    add(10,n(placement.insertX*x),20,n(baseline),30,0,40,n(placement.heightX*x),
+      1,safeText(placement.text),50,0,41,n(placement.widthFactor),7,"SIGN_ARABIC",72,0,100,"AcDbText",73,0);
+  };
   const x=layout.xHeightMM,width=layout.widthX*x,height=layout.heightX*x;
   const color=getSignColor(layout.signColor);
   const face=SIGN_COLORS[color].face;
@@ -83,7 +91,7 @@ export function exportDXF(layout) {
   }
 
   function legend(element,layer){
-    const arabic=element.language==="arabic",style=arabic?"SIGN_ARABIC":"SIGN_ENGLISH";
+    const arabic=element.language==="arabic",style=arabic?"SIGN_ARABIC_UNICODE":"SIGN_ENGLISH";
     const baseline=(layout.heightX-element.yX-element.baselineX)*x;
     const words=element.words||[{label:element.label,widthX:element.widthX}];
     let cursor=arabic?element.xX+element.widthX:element.xX;
@@ -91,7 +99,9 @@ export function exportDXF(layout) {
     for(const word of words){
       if(!(word.widthX>0))continue;
       const left=arabic?cursor-word.widthX:cursor;
-      txt(word.label,left*x,(left+word.widthX)*x,baseline,nominalHeight,layer,style);
+      const placement=arabic?sarbCADPlacement(word,element,left):null;
+      if(placement)sarbText(placement,baseline,layer);
+      else txt(word.label,left*x,(left+word.widthX)*x,baseline,nominalHeight,layer,style);
       cursor+=(arabic?-1:1)*(word.widthX+S.wordSpacingX);
     }
   }

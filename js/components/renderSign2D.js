@@ -1,6 +1,7 @@
 import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
 import { getArrowGeometry } from "../lib/arrowGeometry.js";
 import { spacingRules as S } from "../lib/spacingRules.js";
+import { localLegendWord } from "../lib/signFonts.js";
 
 function escapeText(value){return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 let ctx;
@@ -39,6 +40,8 @@ function legend(element){
     if(!(word.widthX>0)) return "";
     const center=cursor+(arabic?-1:1)*word.widthX/2;
     cursor+=(arabic?-1:1)*(word.widthX+S.wordSpacingX);
+    const local=localLegendWord(element,word,center-word.widthX/2,baseline);
+    if(local)return local;
     const dir=arabic?"rtl":"ltr";
     const attrs=' text-anchor="middle" font-family="'+family+'" font-weight="'+weight+'" fill="white" direction="'+dir+'"';
     // Both languages use the SAME visible-ink fitting method. The layout width

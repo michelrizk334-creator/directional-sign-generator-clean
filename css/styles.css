@@ -367,3 +367,6 @@ select {
   .project-actions { width: 100%; }
   .project-actions button { flex: 1 1 135px; }
 }
+
+.font-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+.font-controls p { flex-basis:100%; font-size:12px; margin:0; }

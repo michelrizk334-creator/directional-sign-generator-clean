@@ -83,7 +83,7 @@ This is a static app, so there is no `npm install`, no `npm run build`, and no d
 
 ## Important Phase 1 limitation
 
-The 2D and 3D previews use the supplied English and Arabic width tables, spacing/border rules and dimensioned arrow geometry. Arrow 502–505 use rotations of 501; 506/507 and 510-L/R are mirrored variants. Arrow 511 retains its fixed millimetre dimensions. The 509 roundabout outline is provisional and 508 uses 4x overall height with the stated bend radii (2.45x straight stem instead of the drawing's 2.5x). Arabic glyph shaping and lettering visuals use browser fonts rather than official vector glyphs; unsupported character widths are estimated with a warning. The current layout remains the existing stacked destination format; not all spacing rules apply to that format. The 2D DXF is a dimensioned CAD drawing of this same prototype layout; it is not a certified fabrication specification.
+The 2D and 3D previews use the supplied English and Arabic width tables, spacing/border rules and dimensioned arrow geometry. Arrow 502–505 use rotations of 501; 506/507 and 510-L/R are mirrored variants. Arrow 511 retains its fixed millimetre dimensions. The 509 roundabout outline is provisional and 508 uses 4x overall height with the stated bend radii (2.45x straight stem instead of the drawing's 2.5x). The website supports locally selected SARB and SansSerif Bold CAD fonts; until they are loaded, browser fonts provide a clearly marked preview fallback. Unsupported character widths are estimated with a warning. The current layout remains the existing stacked destination format; not all spacing rules apply to that format. The 2D DXF is a dimensioned CAD drawing of this same prototype layout; it is not a certified fabrication specification.
 
 Data and geometry modules:
 - `js/data/englishCharacters.js`, `js/data/arabicCharacters.js`, `js/data/letteringRules.js`, `js/data/arrowDimensions.js`
@@ -137,11 +137,17 @@ Layers:
 - SIGN_ARROW — closed arrow contours and solid hatches; circular arcs are DXF
   polyline bulges. The provisional 509 Bézier trace is flattened adaptively
   (0.05 mm chord tolerance).
-- SIGN_TEXT_EN / SIGN_TEXT_AR — editable UTF-8 TEXT, fitted word by word to the
-  layout coordinates and allocated widths using Arial Bold and Tahoma Bold
-  styles. Actual glyph appearance, right-to-left shaping and text bounds depend
-  on the installed CAD fonts and renderer. Confirm Arabic display in Civil 3D;
-  these are not official road-font vector outlines.
+- SIGN_TEXT_EN — editable native TEXT using the supplied reference drawing's
+  SansSerif Bold font (`sanssb__.ttf`). English words use FIT justification.
+- SIGN_TEXT_AR — editable TEXT using `sarb.shx`, with contextual glyph codes
+  and placement based on the font's negative (right-to-left) advances.
+  Normal Arabic is retained in the project and JSON; the DXF contains legacy
+  SARB-encoded text. Two supplied reference words match the original DXF
+  byte-for-byte in their ASCII codes. Words unsupported by the SARB mapping
+  use the marked SIGN_ARABIC_UNICODE fallback (Tahoma Bold); verify these
+  manually. Fonts must be installed or available on the Civil 3D computer.
+  Verify the legacy extended-character mappings and word shapes in Civil 3D
+  before design use.
 - SIGN_ROUTE — route text and rounded outline.
 
 The export is 2D, not a Civil 3D custom object or a 3D solid. Fills are separate,
@@ -152,3 +158,15 @@ and regenerating the design.
 The empty R2007 document structure in `js/data/dxfTemplate.js` includes
 standard DXF tables, layouts and dictionaries. It was generated with ezdxf
 1.4.5; the browser exporter requires no Python or external CAD libraries.
+
+### Local font preview
+
+Select **Load local CAD fonts** and choose your own `SANSSB__.TTF` and
+`sarb.shx` files. They are parsed only in the browser, and remembered in
+that device's browser storage where available. **Clear local fonts** removes
+them. No font binaries or glyph outlines are included in GitHub, projects,
+JSON or standalone HTML downloads. On another device, load the fonts again.
+The app preserves the original x-based width and spacing calculations;
+actual font glyphs are fitted to those existing allocated dimensions.
+The SARB preview uses its stroke geometry; visible stroke thickness may
+vary slightly from CAD lineweight.

@@ -40,7 +40,7 @@ test("DXF R2007 uses millimetres and real CAD entities instead of placeholders",
     assert.equal(varValue("$INSUNITS"),"4");
     assert.ok(!dxf.includes("ARROW_PLACEHOLDER"));
     assert.ok(!/__([A-Z_]+)__/.test(dxf));
-    assert.ok(dxf.includes("arialbd.ttf")&&dxf.includes("tahomabd.ttf"));
+    assert.ok(dxf.includes("sanssb__.ttf")&&dxf.includes("sarb.shx"));
     const panel=es.filter(e=>group(e,8)==="SIGN_PANEL");
     assert.deepEqual(panel.map(e=>group(e,0)),["HATCH","LWPOLYLINE"]);
     const border=es.filter(e=>group(e,8)==="SIGN_BORDER");
@@ -51,8 +51,13 @@ test("DXF R2007 uses millimetres and real CAD entities instead of placeholders",
     assert.equal(arrows.length,expected.length);
     for(const a of arrows){assert.equal(group(a,70),"1");assert.ok(a.some(g=>g[0]===42&&Number(g[1])!==0));}
     const text=es.filter(e=>group(e,0)==="TEXT");
-    for(const t of text){assert.equal(group(t,72),"5");assert.ok(Number(group(t,40))>0);assert.ok(Number(group(t,11))>Number(group(t,10)));}
-    assert.ok(text.some(t=>group(t,1)==="كفر"&&group(t,7)==="SIGN_ARABIC"));
+    for(const t of text){
+      assert.ok(Number(group(t,40))>0);
+      if(group(t,7)==="SIGN_ARABIC"){
+        assert.equal(group(t,72),"0");assert.ok(Number(group(t,41))>0);
+      }else{assert.equal(group(t,72),"5");assert.ok(Number(group(t,11))>Number(group(t,10)));}
+    }
+    assert.ok(text.some(t=>group(t,1)===":œv"&&group(t,7)==="SIGN_ARABIC"));
     assert.ok(text.some(t=>group(t,1)==="KAFAR"&&group(t,7)==="SIGN_ENGLISH"));
     assert.ok(text.some(t=>group(t,1)==="40"&&group(t,8)==="SIGN_ROUTE"));
     const handles=es.map(e=>group(e,5));assert.equal(new Set(handles).size,handles.length);

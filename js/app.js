@@ -8,6 +8,7 @@ import { renderSign2D } from "./components/renderSign2D.js";
 import { renderSign3D } from "./components/renderSign3D.js";
 import { initProjectManager } from "./components/projectManager.js";
 import { readEmbeddedProject } from "./lib/standaloneProject.js";
+import { initLocalFonts, updateFontStatus } from "./lib/signFonts.js";
 
 const embeddedProject = readEmbeddedProject();
 const state = {
@@ -79,6 +80,7 @@ function renderPreviews() {
   renderOutput(roots.outputDimensions, layout, model);
   renderSign2D(roots.signPreview2D, layout);
   renderSign3D(roots.signPreview3D, layout, model);
+  updateFontStatus(layout);
 
   roots.layoutPill.textContent = `Layout ${layout.layoutType}`;
   roots.depthPill.textContent = `Depth: ${model.depthMM} mm`;
@@ -114,4 +116,5 @@ projects = initProjectManager(document.getElementById("project-panel"), {
     render();
   }
 });
+initLocalFonts(document,renderPreviews);
 render();
