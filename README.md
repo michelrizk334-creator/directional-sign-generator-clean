@@ -142,7 +142,11 @@ Layers:
 - SIGN_TEXT_AR — editable TEXT using `sarb.shx`, with contextual glyph codes
   and placement based on the font's negative (right-to-left) advances.
   Normal Arabic is retained in the project and JSON; the DXF contains legacy
-  SARB-encoded text. Two supplied reference words match the original DXF
+  SARB-encoded text. The font's final/isolated Yeh is dotless; the editor
+  supplements it with two filled dots in both preview and DXF. The base CAD
+  word is editable TEXT, but the supplemental dots are separate filled
+  geometry on the same layer; regenerate the sign when changing these words.
+  Alef Maqsura remains dotless. Two supplied reference words match the original DXF
   byte-for-byte in their ASCII codes. Words unsupported by the SARB mapping
   use the marked SIGN_ARABIC_UNICODE fallback (Tahoma Bold); verify these
   manually. Fonts must be installed or available on the Civil 3D computer.

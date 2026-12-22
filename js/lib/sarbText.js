@@ -10,6 +10,14 @@ const joinsNext=c=>dual.has(c);
 const ansi1252=new TextDecoder("windows-1252");
 const byteCharacter=code=>ansi1252.decode(Uint8Array.of(code));
 
+// The font's isolated/final Yeh (slot 68) has no underdots. Keep its
+// original strokes and advance, and add two small, slanted sign-grade dots.
+// Positions are in SARB design units, below the letter bowl (Y up).
+const yehDots = [-99,-70].map((cx,i)=>{
+  const cy=i===0?-84:-73;
+  return [[cx-5,cy+12],[cx-13,cy-4],[cx+5,cy-12],[cx+13,cy+4]];
+});
+
 export function sarbWord(word){
   const clean=String(word).normalize("NFKC");
   const tokens=clean.match(/ل[اأإآ]|./gu)||[];
@@ -26,12 +34,26 @@ export function sarbWord(word){
   // one CAD TEXT entity: use the explicitly identified Unicode fallback.
   if(codes.some(c=>SARB_METRICS[c][0]>0)&&codes.some(c=>SARB_METRICS[c][0]<0))return null;
   let cursor=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  for(const c of codes){
-    const [advance,l,b,r,t]=SARB_METRICS[c];
+  const marks=[];
+  for(let i=0;i<codes.length;i++){
+    const c=codes[i], [advance,l,b,r,t]=SARB_METRICS[c];
     minX=Math.min(minX,cursor+l);maxX=Math.max(maxX,cursor+r);
-    minY=Math.min(minY,b);maxY=Math.max(maxY,t);cursor+=advance;
+    minY=Math.min(minY,b);maxY=Math.max(maxY,t);
+    // Only actual Yeh gets the additional dots. Alef Maqsura (ى) and
+    // already-dotted initial/medial Yeh are deliberately left untouched.
+    if(tokens[i]==="ي"&&c===68){
+      for(const dot of yehDots){
+        const polygon=dot.map(([x,y])=>[cursor+x,y]);
+        marks.push(polygon);
+        for(const [x,y] of polygon){
+          minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+          minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+        }
+      }
+    }
+    cursor+=advance;
   }
-  return {codes,encoded:codes.map(byteCharacter).join(""),minX,minY,maxX,maxY,advance:cursor};
+  return {codes,encoded:codes.map(byteCharacter).join(""),minX,minY,maxX,maxY,advance:cursor,marks};
 }
 
 export function sarbScaleY(element){
@@ -50,5 +72,8 @@ export function sarbCADPlacement(word,element,leftX){
   const m=sarbWord(word.label);
   if(!m||!(word.widthX>0)||!(m.maxX>m.minX))return null;
   const sx=word.widthX/(m.maxX-m.minX),sy=sarbScaleY(element);
-  return {text:m.encoded,insertX:leftX-m.minX*sx,heightX:sy*SARB_SHX_ABOVE,widthFactor:sx/sy};
+  const insertX=leftX-m.minX*sx;
+  // Absolute X in sign units; Y relative to the text baseline, CAD Y-up.
+  const marks=m.marks.map(poly=>poly.map(([x,y])=>[insertX+x*sx,y*sy]));
+  return {text:m.encoded,insertX,heightX:sy*SARB_SHX_ABOVE,widthFactor:sx/sy,marks};
 }

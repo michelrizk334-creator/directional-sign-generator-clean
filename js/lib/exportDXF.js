@@ -54,6 +54,11 @@ export function exportDXF(layout) {
     entity("TEXT",layer,"AcDbText");
     add(10,n(placement.insertX*x),20,n(baseline),30,0,40,n(placement.heightX*x),
       1,safeText(placement.text),50,0,41,n(placement.widthFactor),7,"SIGN_ARABIC",72,0,100,"AcDbText",73,0);
+    // SARB's final/isolated Yeh is dotless. Match the preview's supplemental
+    // marks with filled, closed CAD geometry on the same legend layer.
+    for(const polygon of placement.marks){
+      filled([polygon.map(([px,py])=>[px*x,baseline+py*x,0])],layer);
+    }
   };
   const x=layout.xHeightMM,width=layout.widthX*x,height=layout.heightX*x;
   const color=getSignColor(layout.signColor);

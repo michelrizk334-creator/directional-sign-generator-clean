@@ -60,10 +60,57 @@ test("invalid font files are rejected; original fonts can be tested locally with
   const {setLocalSignFont,localLegendWord}=await import("../js/lib/signFonts.js");
   setLocalSignFont("english",await buf("SANSSB__.TTF"));
   setLocalSignFont("arabic",await buf("sarb.shx"));
-  const l=generateSignLayout([{id:"a",arabic:"قطنا",english:"QATANA",textSide:"right",showArrow:"no"}],defaultSettings);
+  const l=generateSignLayout([{id:"a",arabic:"قطنا سيتي ي ى",english:"QATANA",textSide:"right",showArrow:"no"}],defaultSettings);
   for(const e of l.elements.filter(e=>e.type==="text")){
     const w=e.words[0],markup=localLegendWord(e,w,e.xX,e.yX+e.baselineX);
     assert.match(markup,/<path/);
     assert.match(markup,e.language==="arabic"?/SARB/:/SansSerif Bold/);
+    if(e.language==="arabic"){
+      const count=word=>(localLegendWord(e,word,e.xX,e.yX+e.baselineX).match(/data-yeh-dot/g)||[]).length;
+      assert.deepEqual(e.words.map(count),[0,2,2,0]);
+    }
+  }
+});
+
+test("SARB final and isolated Yeh get exactly two dots; Alef Maqsura and joined forms stay unchanged",()=>{
+  for(const [word,count] of [["سيتي",2],["ي",2],["دبي",2],["يحيى",0],["يحيي",2],["سيتي ي",4],["سيتيى",0],["ى",0],["علي",2],["يي",2]]){
+    // Per-word shaping, as used by the layout.
+    const words=word.split(" ").map(sarbWord);
+    assert.equal(words.reduce((n,w)=>n+w.marks.length,0),count,word);
+  }
+  const m=sarbWord("سيتي");
+  assert.equal(m.encoded,"sdjD");assert.equal(m.maxX,0);
+  assert.equal(m.minY,-96);
+  for(const poly of m.marks){
+    assert.equal(poly.length,4);
+    for(const [x,y] of poly){
+      assert.ok(x>=m.minX&&x<=m.maxX&&y>=m.minY&&y<=m.maxY);
+    }
+  }
+});
+
+test("DXF preserves SARB TEXT and adds precisely two closed filled dots to a final Yeh",()=>{
+  for(const side of ["left","right"]){
+    const l=generateSignLayout([{id:"a",arabic:"سيتي",english:"CITY",textSide:side,arrowCode:"501",showArrow:"yes"}],defaultSettings);
+    const e=l.elements.find(e=>e.language==="arabic");
+    const m=sarbCADPlacement(e.words[0],e,e.xX);
+    assert.equal(m.marks.length,2);
+    const x=l.xHeightMM,baseline=(l.heightX-e.yX-e.baselineX)*x;
+    for(const polygon of m.marks)for(const [px,py] of polygon){
+      assert.ok(px>=e.xX-1e-8&&px<=e.xX+e.widthX+1e-8);
+      assert.ok(baseline+py*x>=(l.heightX-e.yX-e.heightX)*x-1e-8);
+    }
+    const dxf=exportDXF(l);
+    assert.ok(dxf.includes("\n1\nsdjD\n"));
+    const lines=dxf.trimEnd().split("\n"),entities=[];
+    for(let i=0;i<lines.length;i+=2){
+      const code=+lines[i],value=lines[i+1];
+      if(code===0)entities.push({type:value,layer:""});
+      else if(code===8&&entities.length)entities.at(-1).layer=value;
+    }
+    const arabic=entities.filter(entity=>entity.layer==="SIGN_TEXT_AR");
+    assert.equal(arabic.filter(entity=>entity.type==="TEXT").length,1);
+    assert.equal(arabic.filter(entity=>entity.type==="HATCH").length,2);
+    assert.equal(arabic.filter(entity=>entity.type==="LWPOLYLINE").length,2);
   }
 });

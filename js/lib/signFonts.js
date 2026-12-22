@@ -49,6 +49,9 @@ export function localLegendWord(element,word,left,baseline){
       const glyph=fonts.arabic.glyph(c);
       path+='<path transform="translate('+cursor+' 0)" d="'+glyph.path+'"/>';cursor+=glyph.advance;
     }
+    for(const polygon of m.marks){
+      path+='<polygon points="'+polygon.map(p=>p.join(",")).join(" ")+'" fill="white" stroke="none" data-yeh-dot="true"/>';
+    }
     // SARB is a stroke font with dense internal strokes, not filled TTF contours.
     return '<g transform="translate('+(left-m.minX*sx)+' '+baseline+') scale('+sx+' '+(-sy)+')" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="SARB">'+path+'</g>';
   }
