@@ -170,3 +170,15 @@ test("project controls save, copy, reload and import without changing other proj
     if(oldDocument===undefined)delete globalThis.document;else globalThis.document=oldDocument;
   }
 });
+
+
+test("old shared factor migrates only to its actual arrow and new per-arrow values round-trip independently",()=>{
+  const oldRows=[...destinations,{...destinations[0],id:"c",english:"THIRD",arrowCode:"511",showArrow:"yes"}];
+  const old={format:"directional-sign-project",version:1,name:"Old project",settings,destinations:oldRows};
+  const migrated=parseProject(JSON.stringify(old));
+  assert.deepEqual(migrated.destinations.map(d=>d.arrowIncreaseFactor),[1.8,1,1]);
+  assert.deepEqual(generateSignLayout(migrated.destinations,migrated.settings),generateSignLayout(oldRows,settings));
+  const changed=createProject("New project",settings,migrated.destinations.map((d,i)=>({...d,arrowIncreaseFactor:[1.25,4,2.8][i]})));
+  assert.deepEqual(parseProject(JSON.stringify(changed)),changed);
+  for(const invalid of [0.5,-1,"2",null])assert.throws(()=>createProject("Invalid",settings,[{...destinations[0],arrowIncreaseFactor:invalid}]));
+});

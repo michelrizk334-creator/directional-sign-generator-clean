@@ -213,6 +213,10 @@ select {
   align-items: end;
 }
 
+.arrow-increase-field {
+  grid-column: 1 / -1;
+}
+
 .arrow-preview-box {
   display: grid;
   place-items: center;

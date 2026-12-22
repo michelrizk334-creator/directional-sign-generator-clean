@@ -170,3 +170,12 @@ The app preserves the original x-based width and spacing calculations;
 actual font glyphs are fitted to those existing allocated dimensions.
 The SARB preview uses its stroke geometry; visible stroke thickness may
 vary slightly from CAD lineweight.
+
+### Per-arrow increase factor
+
+Each visible arrow has an **Increase factor** directly below its Arrow code.
+A value of 1 preserves the original dimensions; larger values scale that arrow
+uniformly, including when it is shared by several destinations. Hidden arrows
+retain their saved value but do not affect the sign. Older projects migrate
+the former shared-arrow setting into the relevant arrows without changing
+the generated layout. The factor is saved per destination in project JSON.

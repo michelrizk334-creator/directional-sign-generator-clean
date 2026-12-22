@@ -6,7 +6,7 @@ test("typing and editing preserve the original input elements while refreshing t
     dataset:{field,index:String(index)},value:"",
     addEventListener(type,handler){this[type]=handler;}
   });
-  const english=control("english"),arabic=control("arabic"),route=control("routeNumber"),arrow=control("arrowCode"),side=control("textSide"),show=control("showArrow");
+  const english=control("english"),arabic=control("arabic"),route=control("routeNumber"),arrow=control("arrowCode"),side=control("textSide"),show=control("showArrow"),factor=control("arrowIncreaseFactor");
   const arrowIcon={innerHTML:""};
   arrow.closest=()=>({querySelector:()=>arrowIcon});
   let renderCount=0;
@@ -15,7 +15,7 @@ test("typing and editing preserve the original input elements while refreshing t
     set innerHTML(value){this.markup=value;renderCount++;},
     get innerHTML(){return this.markup;},
     querySelector(sel){return controls[sel]??=control("");},
-    querySelectorAll(sel){return sel==="[data-field]"?[english,arabic,route,arrow,side,show]:[];}
+    querySelectorAll(sel){return sel==="[data-field]"?[english,arabic,route,arrow,side,show,factor]:[];}
   };
   const roots={"input-panel":inputPanel};
   const prev=globalThis.document;
@@ -48,14 +48,20 @@ test("typing and editing preserve the original input elements while refreshing t
     assert.equal(renderCount,1);
     assert.notEqual(roots["sign-preview-2d"].innerHTML,priorPreview);
     const arrowRow={style:{}};
-    show.closest=()=>({querySelector(sel){return sel===".arrow-select-row"?arrowRow:arrow;}});
+    show.closest=()=>({querySelector(sel){return sel===".arrow-select-row"?arrowRow:sel==='[data-field="arrowIncreaseFactor"]'?factor:arrow;}});
     show.value="no";show.change({target:show});
     assert.equal(renderCount,1);
     assert.equal(arrow.disabled,true);
+    assert.equal(factor.disabled,true);
     assert.equal(arrowRow.style.display,"none");
     show.value="yes";show.change({target:show});
     assert.equal(arrow.disabled,false);
+    assert.equal(factor.disabled,false);
     assert.equal(arrowRow.style.display,"");
+    const beforeFactor=roots["sign-preview-2d"].innerHTML;
+    factor.value="2";factor.change({target:factor});
+    assert.notEqual(roots["sign-preview-2d"].innerHTML,beforeFactor);
+    assert.equal(renderCount,1);
     assert.equal(renderCount,1);
     const color=controls["#sign-color"];
     color.change({target:{value:"blue"}});

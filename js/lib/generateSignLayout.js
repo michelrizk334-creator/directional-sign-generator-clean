@@ -87,10 +87,14 @@ export function generateSignLayout(destinations,settings){
   // Measure horizontal space and the complete vertical Arabic+English stack.
   for(const g of groups){
     const originalSize=g.arrowRow?.size;
-    // Count destinations with actual city legends, not individual languages
-    // or empty/route-only rows. Keep single-city arrows at catalog size.
-    const increase=g.rows.filter(row=>row.legends.length>0).length>1?sharedArrowIncreaseFactor:1;
-    g.arrowSize=originalSize?{...originalSize,widthX:originalSize.widthX*increase,heightX:originalSize.heightX*increase}:null;
+    // Each arrow owner's explicit multiplier applies to that arrow only.
+    // Legacy projects without a per-arrow field retain the old shared-only
+    // multiplier until they are normalized by the project loader.
+    const explicit=g.arrowRow?.destination.arrowIncreaseFactor;
+    const legacy=g.rows.filter(row=>row.legends.length>0).length>1?sharedArrowIncreaseFactor:1;
+    const increase=explicit===undefined?legacy:
+      typeof explicit==="number"&&Number.isFinite(explicit)&&explicit>=1?explicit:1;
+    g.arrowSize=originalSize?{...originalSize,widthX:originalSize.widthX*increase,heightX:originalSize.heightX*increase,increaseFactor:increase}:null;
     const size=g.arrowSize;
     const column=arrowColumns[g.side];
     g.arrowOffsetX=size?column.offsetX:0;
@@ -141,7 +145,7 @@ export function generateSignLayout(destinations,settings){
     if(owner){
       elements.push({id:owner.destination.id+"-arrow",type:"arrow",arrowCode:owner.arrow.code,
         xX:arrowX,yX:baseY+g.arrowCenterY-size.heightX/2,
-        widthX:size.widthX,heightX:size.heightX,provisional:size.provisional,raisedDepthX});
+        widthX:size.widthX,heightX:size.heightX,arrowIncreaseFactor:size.increaseFactor,provisional:size.provisional,raisedDepthX});
     }
     for(const row of g.rows){
       const rowY=baseY+row.localY;

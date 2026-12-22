@@ -49,6 +49,11 @@ function destinationCard(destination, index) {
             </select>
           </label>
           <div class="arrow-preview-box">${arrowPreviewSVG(destination.arrowCode)}</div>
+          <label class="arrow-increase-field">
+            Increase factor
+            <input data-field="arrowIncreaseFactor" data-index="${index}" type="number" min="1" step="any" value="${escapeAttribute(destination.arrowIncreaseFactor ?? 1)}" ${showArrow ? "" : "disabled"} />
+            <small>1 = original arrow size</small>
+          </label>
         </div>
       </div>
     </article>
@@ -96,11 +101,6 @@ export function renderInputs(root, state, handlers) {
         <input id="arrow-city-spacing" type="number" min="0" step="any" value="${state.settings.arrowCitySpacingX ?? SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal}" />
       </label>
       <label>
-        Increase factor
-        <input id="shared-arrow-increase-factor" type="number" min="1" step="any" value="${state.settings.sharedArrowIncreaseFactor ?? 1}" title="Size multiplier for arrows shared by two or more city names" aria-describedby="shared-arrow-increase-help" />
-        <small id="shared-arrow-increase-help">Shared arrows only (1 = original size)</small>
-      </label>
-      <label>
         Board thickness (x)
         <input id="board-thickness" type="number" min="0" step="0.05" value="${state.settings.boardThicknessX}" />
       </label>
@@ -137,15 +137,6 @@ export function renderInputs(root, state, handlers) {
       event.target.value = state.settings.arrowCitySpacingX ?? SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal;
     }
   });
-  root.querySelector("#shared-arrow-increase-factor").addEventListener("change", (event) => {
-    const raw = event.target.value;
-    const value = Number(raw);
-    if (raw.trim() !== "" && Number.isFinite(value) && value >= 1) {
-      handlers.updateSettings({ sharedArrowIncreaseFactor: value });
-    } else {
-      event.target.value = state.settings.sharedArrowIncreaseFactor ?? 1;
-    }
-  });
   root.querySelector("#board-thickness").addEventListener("input", (event) => {
     handlers.updateSettings({ boardThicknessX: Number(event.target.value) });
   });
@@ -171,10 +162,22 @@ export function renderInputs(root, state, handlers) {
         update(event);
         const card = event.target.closest(".destination-card");
         const selector = card?.querySelector('[data-field="arrowCode"]');
+        const factor = card?.querySelector('[data-field="arrowIncreaseFactor"]');
         const arrowRow = card?.querySelector(".arrow-select-row");
         const visible = event.target.value !== "no";
         if (selector) selector.disabled = !visible;
+        if (factor) factor.disabled = !visible;
         if (arrowRow) arrowRow.style.display = visible ? "" : "none";
+      });
+    } else if (input.dataset.field === "arrowIncreaseFactor") {
+      input.addEventListener("change", (event) => {
+        const target=event.target, index=Number(target.dataset.index);
+        const raw=target.value, value=Number(raw);
+        if(raw.trim()!==""&&Number.isFinite(value)&&value>=1){
+          handlers.updateDestination(index,"arrowIncreaseFactor",value);
+        }else{
+          target.value=state.destinations[index].arrowIncreaseFactor??1;
+        }
       });
     } else if (input.dataset.field === "textSide") {
       input.addEventListener("change", update);

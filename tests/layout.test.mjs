@@ -404,20 +404,51 @@ test("increase factor defaults to one, rejects invalid input and does not count 
   }
 });
 
-test("Increase factor input accepts decimals and restores invalid entries",()=>{
-  const controls={};
-  const root={querySelector(sel){return controls[sel]??={addEventListener(type,fn){this[type]=fn;}};},querySelectorAll(){return [];}};
-  let patch;
-  const settings={...defaultSettings,sharedArrowIncreaseFactor:1.7};
-  renderInputs(root,{settings,destinations:[]},{updateSettings(p){patch=p;},addDestination(){}});
-  assert.match(root.innerHTML,/Increase factor/);
-  assert.match(root.innerHTML,/id="shared-arrow-increase-factor" type="number" min="1" step="any" value="1.7"/);
-  controls["#shared-arrow-increase-factor"].change({target:{value:"2.35"}});
-  assert.deepEqual(patch,{sharedArrowIncreaseFactor:2.35});
+test("each arrow has its own increase factor below the arrow code; decimal edits and invalid values",()=>{
+  const control=(index)=>({dataset:{field:"arrowIncreaseFactor",index:String(index)},addEventListener(type,fn){this[type]=fn;}});
+  const fields=[control(0),control(1),control(2)],controls={};
+  const destinations=[{arrowCode:"501",arrowIncreaseFactor:1.7},{arrowCode:"506",arrowIncreaseFactor:1.2},{arrowCode:"505",showArrow:"no",arrowIncreaseFactor:2}];
+  const root={querySelector(sel){return controls[sel]??={addEventListener(type,fn){this[type]=fn;}};},querySelectorAll(sel){return sel==="[data-field]"?fields:[];}};
+  const updates=[];
+  renderInputs(root,{settings:defaultSettings,destinations},{updateDestination(i,field,value){updates.push([i,field,value]);},addDestination(){}});
+  assert.ok(!root.innerHTML.includes('id="shared-arrow-increase-factor"'));
+  assert.equal((root.innerHTML.match(/Increase factor/g)||[]).length,3);
+  assert.match(root.innerHTML,/Arrow code[\s\S]*?Increase factor[\s\S]*?data-field="arrowIncreaseFactor" data-index="0" type="number" min="1" step="any" value="1.7"/);
+  assert.match(root.innerHTML,/data-field="arrowIncreaseFactor" data-index="2"[^>]*disabled/);
+  fields[1].change({target:{...fields[1],value:"2.35"}});
+  assert.deepEqual(updates,[[1,"arrowIncreaseFactor",2.35]]);
   for(const value of ["","0.5","-1","Infinity"]){
-    const target={value};
-    controls["#shared-arrow-increase-factor"].change({target});
+    const target={...fields[0],value};fields[0].change({target});
     near(Number(target.value),1.7);
-    assert.deepEqual(patch,{sharedArrowIncreaseFactor:2.35});
+    assert.equal(updates.length,1);
+  }
+});
+
+test("independent explicit factors scale each arrow uniformly, including single-city and shared arrows",()=>{
+  for(const side of ["left","right"])for(const {code} of kuwaitArrows){
+    const rows=[
+      {id:"a",arrowCode:code,arrowIncreaseFactor:1.6,english:"ONE",arabic:"مدينة",routeNumber:"40",textSide:side,showArrow:"yes"},
+      {id:"b",arrowCode:"501",arrowIncreaseFactor:10,english:"THE LONGEST DESTINATION",arabic:"ماروتا سيتي",textSide:side,showArrow:"no"},
+      {id:"c",arrowCode:"506",arrowIncreaseFactor:2.75,english:"THREE",arabic:"ثلاثة",textSide:side,showArrow:"yes"},
+      {id:"d",arrowCode:"511",arrowIncreaseFactor:1,english:"FOUR",textSide:side,showArrow:"yes"}
+    ];
+    const settings={...defaultSettings,xHeightMM:150,arrowCitySpacingX:1.35,sharedArrowIncreaseFactor:5};
+    const l=generateSignLayout(rows,settings);
+    const base=generateSignLayout(rows.map(r=>({...r,arrowIncreaseFactor:1})),settings);
+    for(const [id,factor] of [["a-arrow",1.6],["c-arrow",2.75],["d-arrow",1]]){
+      const arrow=l.elements.find(e=>e.id===id),original=base.elements.find(e=>e.id===id);
+      near(arrow.widthX,original.widthX*factor);near(arrow.heightX,original.heightX*factor);
+      near(arrow.arrowIncreaseFactor,factor);
+    }
+    assert.ok(!l.elements.find(e=>e.id==="b-arrow"));
+    const arrows=l.elements.filter(e=>e.type==="arrow");
+    const edge=e=>side==="left"?e.xX:e.xX+e.widthX;
+    for(const e of arrows)near(edge(e),edge(arrows[0]));
+    for(const e of l.elements)assert.ok(e.xX>=0.8-1e-8&&e.yX>=0.8-1e-8&&e.xX+e.widthX<=l.widthX-0.8+1e-8&&e.yX+e.heightX<=l.heightX-0.8+1e-8);
+    for(let i=0;i<l.elements.length;i++)for(let j=i+1;j<l.elements.length;j++){
+      const a=l.elements[i],b=l.elements[j];
+      assert.ok(a.xX+a.widthX<=b.xX+1e-8||b.xX+b.widthX<=a.xX+1e-8||a.yX+a.heightX<=b.yX+1e-8||b.yX+b.heightX<=a.yX+1e-8);
+    }
+    assert.ok(l.widthX>=base.widthX-1e-8&&l.heightX>=base.heightX-1e-8);
   }
 });

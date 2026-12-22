@@ -1,5 +1,6 @@
 import { defaultSettings } from "../data/sampleSign.js";
 import { kuwaitArrows } from "../data/kuwaitArrows.js";
+import { generateSignLayout } from "./generateSignLayout.js";
 
 export const PROJECT_FORMAT = "directional-sign-project";
 export const PROJECT_VERSION = 1;
@@ -63,9 +64,19 @@ export function normalizeProject(data) {
       id, arabic: string(d.arabic), english: string(d.english),
       arrowCode, showArrow: choice(d.showArrow, ["yes", "no"], "yes"),
       textSide: choice(d.textSide, ["left", "right"], "right"),
-      routeNumber: string(d.routeNumber)
+      routeNumber: string(d.routeNumber),
+      ...(d.arrowIncreaseFactor===undefined?{}:{arrowIncreaseFactor:numeric(d.arrowIncreaseFactor,1,1)})
     };
   });
+  // Migrate old projects without changing their generated sign. The legacy
+  // global factor applied only to arrows with more than one city; use the
+  // layout's already-resolved value rather than duplicating grouping rules.
+  if(destinations.some(d=>d.arrowIncreaseFactor===undefined)){
+    const layout=generateSignLayout(destinations,settings);
+    const factors=new Map(layout.elements.filter(e=>e.type==="arrow").map(e=>[e.id,e.arrowIncreaseFactor]));
+    for(const d of destinations)if(d.arrowIncreaseFactor===undefined)
+      d.arrowIncreaseFactor=factors.get(d.id+"-arrow")??1;
+  }
   return {
     format: PROJECT_FORMAT, version: PROJECT_VERSION,
     name: string(data.name, "Untitled sign").trim() || "Untitled sign",

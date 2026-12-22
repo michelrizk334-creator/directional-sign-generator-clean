@@ -13,7 +13,7 @@ import { initLocalFonts, updateFontStatus } from "./lib/signFonts.js";
 const embeddedProject = readEmbeddedProject();
 const state = {
   settings: { ...(embeddedProject?.settings ?? defaultSettings) },
-  destinations: (embeddedProject?.destinations ?? sampleDestinations).map((destination) => ({ ...destination }))
+  destinations: (embeddedProject?.destinations ?? sampleDestinations).map((destination) => ({ arrowIncreaseFactor:1, ...destination }))
 };
 let projects;
 
@@ -34,6 +34,7 @@ function newDestination() {
     arabic: "",
     english: "",
     arrowCode: "501",
+    arrowIncreaseFactor: 1,
     showArrow: "yes",
     textSide: "right",
     routeNumber: ""
