@@ -79,8 +79,15 @@ test("SARB final and isolated Yeh get exactly two dots; Alef Maqsura and joined 
     assert.equal(words.reduce((n,w)=>n+w.marks.length,0),count,word);
   }
   const m=sarbWord("سيتي");
-  assert.equal(m.encoded,"sdjD");assert.equal(m.maxX,0);
-  assert.equal(m.minY,-96);
+  assert.deepEqual(m.codes,[115,100,106,229]);
+  assert.equal(m.encoded,"sdjå");assert.equal(m.maxX,0);
+  assert.equal(m.minY,-116);
+  // Isolated Yeh is different from the connected final form.
+  assert.deepEqual(sarbWord("ي").codes,[68]);
+  assert.deepEqual(sarbWord("بي").codes,[102,229]);
+  assert.deepEqual(sarbWord("يوم").codes,[100,44,76]);
+  assert.deepEqual(sarbWord("فى").codes,[116,229]);
+  assert.equal(sarbWord("فى").marks.length,0);
   for(const poly of m.marks){
     assert.equal(poly.length,4);
     for(const [x,y] of poly){
@@ -101,7 +108,7 @@ test("DXF preserves SARB TEXT and adds precisely two closed filled dots to a fin
       assert.ok(baseline+py*x>=(l.heightX-e.yX-e.heightX)*x-1e-8);
     }
     const dxf=exportDXF(l);
-    assert.ok(dxf.includes("\n1\nsdjD\n"));
+    assert.ok(dxf.includes("\n1\nsdjå\n"));
     const lines=dxf.trimEnd().split("\n"),entities=[];
     for(let i=0;i<lines.length;i+=2){
       const code=+lines[i],value=lines[i+1];

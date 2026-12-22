@@ -10,13 +10,18 @@ const joinsNext=c=>dual.has(c);
 const ansi1252=new TextDecoder("windows-1252");
 const byteCharacter=code=>ansi1252.decode(Uint8Array.of(code));
 
-// The font's isolated/final Yeh (slot 68) has no underdots. Keep its
-// original strokes and advance, and add two small, slanted sign-grade dots.
-// Positions are in SARB design units, below the letter bowl (Y up).
-const yehDots = [-99,-70].map((cx,i)=>{
-  const cy=i===0?-84:-73;
-  return [[cx-5,cy+12],[cx-13,cy-4],[cx+5,cy-12],[cx+13,cy+4]];
-});
+// SARB has a dotless isolated Yeh body (68) and a distinct dotless
+// connected final Yeh body (229). The final form joins the previous glyph
+// at the baseline instead of having the raised isolated-letter hook.
+// Add two slanted dots beneath the appropriate original bowl.
+function yehDots(code){
+  const final=code===229;
+  return [-99,-70].map((cx,i)=>{
+    if(final)cx+=15;
+    const cy=(i===0?-84:-73)+(final?-20:0);
+    return [[cx-5,cy+12],[cx-13,cy-4],[cx+5,cy-12],[cx+13,cy+4]];
+  });
+}
 
 export function sarbWord(word){
   const clean=String(word).normalize("NFKC");
@@ -41,8 +46,8 @@ export function sarbWord(word){
     minY=Math.min(minY,b);maxY=Math.max(maxY,t);
     // Only actual Yeh gets the additional dots. Alef Maqsura (ى) and
     // already-dotted initial/medial Yeh are deliberately left untouched.
-    if(tokens[i]==="ي"&&c===68){
-      for(const dot of yehDots){
+    if(tokens[i]==="ي"&&(c===68||c===229)){
+      for(const dot of yehDots(c)){
         const polygon=dot.map(([x,y])=>[cursor+x,y]);
         marks.push(polygon);
         for(const [x,y] of polygon){

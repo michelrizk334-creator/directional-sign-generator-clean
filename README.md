@@ -142,7 +142,8 @@ Layers:
 - SIGN_TEXT_AR — editable TEXT using `sarb.shx`, with contextual glyph codes
   and placement based on the font's negative (right-to-left) advances.
   Normal Arabic is retained in the project and JSON; the DXF contains legacy
-  SARB-encoded text. The font's final/isolated Yeh is dotless; the editor
+  SARB-encoded text. The font has distinct dotless connected-final and
+  isolated Yeh shapes; the editor selects the correct joining form and
   supplements it with two filled dots in both preview and DXF. The base CAD
   word is editable TEXT, but the supplemental dots are separate filled
   geometry on the same layer; regenerate the sign when changing these words.
