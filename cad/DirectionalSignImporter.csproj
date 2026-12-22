@@ -4,7 +4,7 @@
     <TargetFramework Condition="'$(CadYear)' == '2024'">net48</TargetFramework>
     <TargetFramework Condition="'$(CadYear)' == '2025' Or '$(CadYear)' == '2026'">net8.0-windows</TargetFramework>
     <CadApiVersion Condition="'$(CadYear)' == '2024'">24.3.0</CadApiVersion>
-    <CadApiVersion Condition="'$(CadYear)' == '2025'">25.0.0</CadApiVersion>
+    <CadApiVersion Condition="'$(CadYear)' == '2025'">25.0.1</CadApiVersion>
     <CadApiVersion Condition="'$(CadYear)' == '2026'">25.1.0</CadApiVersion>
     <AssemblyName>DirectionalSignImporter-$(CadYear)</AssemblyName>
     <RootNamespace>DirectionalSignImporter</RootNamespace>
