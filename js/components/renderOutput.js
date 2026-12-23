@@ -6,11 +6,11 @@ export function renderOutput(root, layout, model) {
     </div>
     <div class="output-grid">
       <div class="metric">
-        <span>Width</span>
+        <span>Width (excl. rim)</span>
         <strong>${layout.widthMM} mm</strong>
       </div>
       <div class="metric">
-        <span>Height</span>
+        <span>Height (excl. rim)</span>
         <strong>${layout.heightMM} mm</strong>
       </div>
       <div class="metric">

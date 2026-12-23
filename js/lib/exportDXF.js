@@ -65,10 +65,16 @@ export function exportDXF(layout) {
   const face=SIGN_COLORS[color].face;
   if(!(x>0&&width>0&&height>0))throw new Error("Invalid sign dimensions");
   const radius=S.cornerRadiusX*x,rim=S.outerRimX*x,border=S.borderWidthX*x;
-  const rectAt=inset=>roundedRectangle(inset,inset,width-2*inset,height-2*inset,Math.max(0,radius-inset));
-  // Draw the face first. The white annulus is inset by the colored rim.
-  filled([rectAt(0)],"SIGN_PANEL");
-  filled([rectAt(rim),rectAt(rim+border)],"SIGN_BORDER");
+  const rectAt=inset=>roundedRectangle(inset,inset,width-2*inset,height-2*inset,Math.max(0,radius-rim-inset));
+  // Nominal panel and white border at (0,0). The extra colored ring sits
+  // outside the nominal K.x extents on a separate optional CAD layer.
+  const nominal=rectAt(0),outer=rectAt(-rim);
+  if(rim>0){
+    hatch([outer,nominal],"SIGN_RIM");
+    polyline(outer,"SIGN_RIM");
+  }
+  filled([nominal],"SIGN_PANEL");
+  filled([nominal,rectAt(border)],"SIGN_BORDER");
 
   let context;
   try{context=typeof document!=="undefined"?document.createElement("canvas").getContext("2d"):null;}catch{}
@@ -129,8 +135,9 @@ export function exportDXF(layout) {
   const values={
     "__HANDSEED__":(nextHandle+1).toString(16).toUpperCase(),
     "__WIDTH__":n(width),"__HEIGHT__":n(height),
+    "__EXT_MIN__":n(-rim),"__EXT_WIDTH__":n(width+rim),"__EXT_HEIGHT__":n(height+rim),
     "__VIEW_X__":n(width/2),"__VIEW_Y__":n(height/2),
-    "__VIEW_HEIGHT__":n(Math.max(height,width/1.34)*1.15),
+    "__VIEW_HEIGHT__":n(Math.max(height+2*rim,(width+2*rim)/1.34)*1.15),
     "__ACI__":color==="blue"?"5":"3",
     "__COLOR__":String(parseInt(face.slice(1),16))
   };

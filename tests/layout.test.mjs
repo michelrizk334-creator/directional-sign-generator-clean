@@ -32,7 +32,7 @@ test("all arrows and four x values: inside sign, no overlap, fixed 511 size",()=
       {id:"b",arrowCode:"501",arabic:"",english:"",routeNumber:""}];
     const l=generateSignLayout(rows,{...defaultSettings,xHeightMM:x});
     for(const e of l.elements){
-      assert.ok(e.xX>=0.8-1e-8&&e.yX>=0.8-1e-8&&e.xX+e.widthX<=l.widthX-0.8+1e-8&&e.yX+e.heightX<=l.heightX-0.8+1e-8);
+      assert.ok(e.xX>=0.75-1e-8&&e.yX>=0.75-1e-8&&e.xX+e.widthX<=l.widthX-0.75+1e-8&&e.yX+e.heightX<=l.heightX-0.75+1e-8);
     }
     for(let i=0;i<l.elements.length;i++)for(let j=i+1;j<l.elements.length;j++){
       const a=l.elements[i],b=l.elements[j];
@@ -143,7 +143,7 @@ test("text side is selectable per destination; opposite arrow keeps its shape an
   near(arrow.xX-Math.max(...texts.map(e=>e.xX+e.widthX)),1.35);
   const route=mixed.elements.find(e=>e.id==="a-route");
   near(route.xX-(arrow.xX+arrow.widthX),1);
-  for(const e of mixed.elements) assert.ok(e.xX>=0.8-1e-8&&e.xX+e.widthX<=mixed.widthX-0.8+1e-8);
+  for(const e of mixed.elements) assert.ok(e.xX>=0.75-1e-8&&e.xX+e.widthX<=mixed.widthX-0.75+1e-8);
 });
 test("text-position dropdown defaults to Right and can select Left",()=>{
   const inputRoot={querySelector(){return {addEventListener(){}};},querySelectorAll(){return [];}};
@@ -165,8 +165,8 @@ test("all bilingual text blocks align to their chosen sign border",()=>{
     const texts=l.elements.filter(e=>e.type==="text"&&e.id.startsWith(row.id+"-"));
     const arrow=l.elements.find(e=>e.id===row.id+"-arrow");
     for(const e of texts){
-      if(row.textSide==="left") near(e.xX,0.8);
-      else near(l.widthX-e.xX-e.widthX,0.8);
+      if(row.textSide==="left") near(e.xX,0.75);
+      else near(l.widthX-e.xX-e.widthX,0.75);
     }
     const clearance=row.textSide==="left"?arrow.xX-Math.max(...texts.map(e=>e.xX+e.widthX)):Math.min(...texts.map(e=>e.xX))-(arrow.xX+arrow.widthX);
     assert.ok(clearance>=factor-1e-8);
@@ -180,7 +180,7 @@ test("all bilingual text blocks align to their chosen sign border",()=>{
     const occupied=Math.max(...es.map(e=>e.xX+e.widthX))-Math.min(...es.map(e=>e.xX));
     widest=Math.max(widest,occupied);
   }
-  near(l.widthX,widest+1.6);
+  near(l.widthX,widest+1.5);
 });
 
 test("English and Arabic visible ink shares exactly the same left or right edge",()=>{
@@ -210,7 +210,7 @@ test("English and Arabic visible ink shares exactly the same left or right edge"
         const eBounds=e.words.map(w=>bounds.get(w.label));
         const left=Math.min(...eBounds.map(b=>b[0])),right=Math.max(...eBounds.map(b=>b[1]));
         near(left,e.xX);near(right,e.xX+e.widthX);
-        near(side==="left"?left:l.widthX-right,0.8);
+        near(side==="left"?left:l.widthX-right,0.75);
       }
     }
   }finally{
@@ -248,7 +248,7 @@ test("critical arrow fixes the common vertical alignment; all other gaps are at 
         assert.equal(a.arrowCode,row.arrowCode);
       }
     }
-    for(const e of l.elements) assert.ok(e.xX>=0.8-1e-8&&e.xX+e.widthX<=l.widthX-0.8+1e-8);
+    for(const e of l.elements) assert.ok(e.xX>=0.75-1e-8&&e.xX+e.widthX<=l.widthX-0.75+1e-8);
     const b=l.elements.find(e=>e.id==="lb-arrow");
     near(b.widthX*150,800);
     const route=l.elements.find(e=>e.id==="lc-route");
@@ -276,7 +276,7 @@ test("a single shared arrow centers on all bilingual text tiles, whichever city 
     near(arrows[0].yX+arrows[0].heightX/2,(top+bottom)/2);
     const clearance=side==="left"?arrows[0].xX-Math.max(...texts.map(e=>e.xX+e.widthX)):Math.min(...texts.map(e=>e.xX))-arrows[0].xX-arrows[0].widthX;
     near(clearance,1.3);
-    for(const e of texts) near(side==="left"?e.xX:l.widthX-e.xX-e.widthX,0.8);
+    for(const e of texts) near(side==="left"?e.xX:l.widthX-e.xX-e.widthX,0.75);
     assert.equal(l.warnings.length,0,"hidden provisional arrow must not warn");
   }
 });
@@ -299,9 +299,9 @@ test("multiple visible arrows delimit consecutive shared groups and align by cri
     const gap=arrow.xX-Math.max(...text.map(e=>e.xX+e.widthX));
     if(i===0)near(gap,1.2);else assert.ok(gap>1.2);
   }
-  near(l.widthX-byId("e-english").xX-byId("e-english").widthX,0.8);
+  near(l.widthX-byId("e-english").xX-byId("e-english").widthX,0.75);
   near(byId("c-route").xX-(arrows[1].xX+arrows[1].widthX),1);
-  for(const e of l.elements) assert.ok(e.xX>=0.8-1e-8&&e.yX>=0.8-1e-8&&e.xX+e.widthX<=l.widthX-0.8+1e-8&&e.yX+e.heightX<=l.heightX-0.8+1e-8);
+  for(const e of l.elements) assert.ok(e.xX>=0.75-1e-8&&e.yX>=0.75-1e-8&&e.xX+e.widthX<=l.widthX-0.75+1e-8&&e.yX+e.heightX<=l.heightX-0.75+1e-8);
   for(let i=0;i<l.elements.length;i++)for(let j=i+1;j<l.elements.length;j++){
     const a=l.elements[i],b=l.elements[j];
     assert.ok(a.xX+a.widthX<=b.xX+1e-8||b.xX+b.widthX<=a.xX+1e-8||a.yX+a.heightX<=b.yX+1e-8||b.yX+b.heightX<=a.yX+1e-8);
@@ -315,13 +315,13 @@ test("no selected arrows produces a text-only sign; tall shared arrows expand si
   ];
   const without=generateSignLayout(rows,defaultSettings);
   assert.equal(without.elements.length,2);
-  near(without.widthX,Math.max(measureEnglishTextX("ONE"),measureEnglishTextX("TWO"))+1.6);
-  near(without.heightX,2+2+1.6);
+  near(without.widthX,Math.max(measureEnglishTextX("ONE"),measureEnglishTextX("TWO"))+1.5);
+  near(without.heightX,2+2+1.5);
   const tall=generateSignLayout([{...rows[0],showArrow:"yes",arrowCode:"511"},rows[1]],{...defaultSettings,xHeightMM:15});
   const arrow=tall.elements.find(e=>e.type==="arrow"),text=tall.elements.filter(e=>e.type==="text");
   near(arrow.heightX*15,550);
   near(arrow.yX+arrow.heightX/2,(Math.min(...text.map(e=>e.yX))+Math.max(...text.map(e=>e.yX+e.heightX)))/2);
-  near(tall.heightX,550/15+1.6);
+  near(tall.heightX,550/15+1.5);
 });
 test("Show arrow input defaults to Yes and hides the arrow code when No",()=>{
   const root={querySelector(){return {addEventListener(){}};},querySelectorAll(){return [];}};
@@ -337,14 +337,22 @@ test("a 0.05x coloured rim surrounds the white border without consuming legend c
     const l=generateSignLayout([row],{...defaultSettings,signColor:color,xHeightMM:200});
     near(l.outerRimX,0.05);
     const text=l.elements.find(e=>e.type==="text");
-    near(text.xX-(0.05+0.25),0.5);
+    near(text.xX-0.25,0.5);
     const root={};renderSign2D(root,l);
     const border=root.innerHTML.match(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)" rx="([^"]+)" fill="none" stroke="white" stroke-width="([^"]+)"/);
     assert.ok(border);
     const [,x,y,w,h,r,b]=border.map(Number);
-    near(x-b/2,0.05);near(y-b/2,0.05);
-    near(l.widthX-x-w-b/2,0.05);near(l.heightX-y-h-b/2,0.05);
-    near(b,0.25);near(r+x,0.75);
+    near(x-b/2,0);near(y-b/2,0);
+    near(l.widthX-x-w-b/2,0);near(l.heightX-y-h-b/2,0);
+    near(b,0.25);near(r+x,0.70);
+    const view=root.innerHTML.match(/class="preview-2d"><svg viewBox="([^"]+)"/);
+    assert.ok(view);
+    const [vx,vy,vw,vh]=view[1].split(" ").map(Number);
+    near(vx,-0.05);near(vy,-0.05);near(vw,l.widthX+0.1);near(vh,l.heightX+0.1);
+    const face=root.innerHTML.match(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)" rx="([^"]+)" fill="#[^"]+"\/>/);
+    assert.ok(face);
+    const [,fx,fy,fw,fh,fr]=face.map(Number);
+    near(fx,-0.05);near(fy,-0.05);near(fw,l.widthX+0.1);near(fh,l.heightX+0.1);near(fr,0.75);
   }
 });
 
@@ -372,8 +380,8 @@ test("increase factor scales only shared city arrows uniformly and preserves gap
       near(side==="left"?a.xX-Math.max(...texts.map(e=>e.xX+e.widthX)):Math.min(...texts.map(e=>e.xX))-a.xX-a.widthX,1.35);
       near(side==="left"?a.xX:a.xX+a.widthX,side==="left"?c.xX:c.xX+c.widthX);
       for(const e of l.elements){
-        assert.ok(e.xX>=0.8-1e-8&&e.yX>=0.8-1e-8&&e.xX+e.widthX<=l.widthX-0.8+1e-8&&e.yX+e.heightX<=l.heightX-0.8+1e-8);
-        if(e.type==="text")near(side==="left"?e.xX:l.widthX-e.xX-e.widthX,0.8);
+        assert.ok(e.xX>=0.75-1e-8&&e.yX>=0.75-1e-8&&e.xX+e.widthX<=l.widthX-0.75+1e-8&&e.yX+e.heightX<=l.heightX-0.75+1e-8);
+        if(e.type==="text")near(side==="left"?e.xX:l.widthX-e.xX-e.widthX,0.75);
       }
       for(let i=0;i<l.elements.length;i++)for(let j=i+1;j<l.elements.length;j++){
         const u=l.elements[i],v=l.elements[j];
@@ -444,7 +452,7 @@ test("independent explicit factors scale each arrow uniformly, including single-
     const arrows=l.elements.filter(e=>e.type==="arrow");
     const edge=e=>side==="left"?e.xX:e.xX+e.widthX;
     for(const e of arrows)near(edge(e),edge(arrows[0]));
-    for(const e of l.elements)assert.ok(e.xX>=0.8-1e-8&&e.yX>=0.8-1e-8&&e.xX+e.widthX<=l.widthX-0.8+1e-8&&e.yX+e.heightX<=l.heightX-0.8+1e-8);
+    for(const e of l.elements)assert.ok(e.xX>=0.75-1e-8&&e.yX>=0.75-1e-8&&e.xX+e.widthX<=l.widthX-0.75+1e-8&&e.yX+e.heightX<=l.heightX-0.75+1e-8);
     for(let i=0;i<l.elements.length;i++)for(let j=i+1;j<l.elements.length;j++){
       const a=l.elements[i],b=l.elements[j];
       assert.ok(a.xX+a.widthX<=b.xX+1e-8||b.xX+b.widthX<=a.xX+1e-8||a.yX+a.heightX<=b.yX+1e-8||b.yX+b.heightX<=a.yX+1e-8);
@@ -466,8 +474,8 @@ test("lowercase widths are exact, case is preserved, and mixed-case labels share
     near(e.widthX,7.81+1+1.48+0.54+0.81+0.97);
     near(e.heightX,2);near(e.baselineX,1.5);near(e.fontSizeX,1.4);
     near(e.heightX-e.baselineX,0.5);
-    near(e.xX,0.8);near(e.yX,0.8);
-    near(layout.widthX-e.widthX,1.6);near(layout.heightX-e.heightX,1.6);
+    near(e.xX,0.75);near(e.yX,0.75);
+    near(layout.widthX-e.widthX,1.5);near(layout.heightX-e.heightX,1.5);
     const root={};renderSign2D(root,layout);
     assert.match(root.innerHTML,/>Stadium<\/text>/);assert.match(root.innerHTML,/>City<\/text>/);
   }
@@ -485,11 +493,11 @@ test("bilingual city legend tiles stack directly, retaining border clearance and
       const layout=generateSignLayout(rows,{...defaultSettings,xHeightMM:x,arrowCitySpacingX:1});
       const tiles=layout.elements.filter(e=>e.type==="text").sort((a,b)=>a.yX-b.yX);
       assert.deepEqual(tiles.map(t=>t.heightX),[2.8,2,2.8,2]);
-      near(tiles[0].yX,0.05+0.25+0.5);
+      near(tiles[0].yX,0.25+0.5);
       for(let i=1;i<tiles.length;i++)near(tiles[i].yX,tiles[i-1].yX+tiles[i-1].heightX);
-      near(layout.heightX-(tiles.at(-1).yX+tiles.at(-1).heightX),0.8);
-      near(layout.heightX,11.2);assert.equal(layout.heightMM,2240);
-      near(layout.widthX,16.88);assert.equal(layout.widthMM,3376);
+      near(layout.heightX-(tiles.at(-1).yX+tiles.at(-1).heightX),0.75);
+      near(layout.heightX,11.1);assert.equal(layout.heightMM,2220);
+      near(layout.widthX,16.78);assert.equal(layout.widthMM,3356);
       const arrows=layout.elements.filter(e=>e.type==="arrow");
       for(const a of arrows){near(a.widthX,2.5);near(a.heightX,3);}
       if(!separate)near(arrows[0].yX+arrows[0].heightX/2,layout.heightX/2);
@@ -505,7 +513,7 @@ test("no additional gap at a text-side change; symbol-only groups retain their s
   const layout=generateSignLayout(rows,defaultSettings);
   const a=layout.elements[0],b=layout.elements[1];
   near(b.yX,a.yX+a.heightX);
-  near(layout.heightX,2+2.8+1.6);
+  near(layout.heightX,2+2.8+1.5);
   const arrows=generateSignLayout([
     {id:"a",arrowCode:"501",showArrow:"yes",textSide:"left"},
     {id:"b",arrowCode:"501",showArrow:"yes",textSide:"left"}

@@ -82,10 +82,11 @@ function arrowElement(element){
 }
 export function renderSign2D(root,layout){
   const elements=layout.elements.map(e=>e.type==="text"?legend(e):e.type==="route"?routeElement(e):e.type==="arrow"?arrowElement(e):"").join("");
-  const b=S.borderWidthX,r=S.cornerRadiusX;
-  const inset=S.outerRimX+b/2;
+  const b=S.borderWidthX,r=S.cornerRadiusX,rim=S.outerRimX;
+  const inset=b/2;
+  const visualWidth=layout.widthX+2*rim,visualHeight=layout.heightX+2*rim;
   const face=SIGN_COLORS[getSignColor(layout.signColor)].face;
-  root.innerHTML='<div class="preview-2d"><svg viewBox="0 0 '+layout.widthX+' '+layout.heightX+'" class="sign-svg" role="img" aria-label="Generated directional sign front preview">'+
-    '<rect x="0" y="0" width="'+layout.widthX+'" height="'+layout.heightX+'" rx="'+r+'" fill="'+face+'"/>'+
-    '<rect x="'+inset+'" y="'+inset+'" width="'+(layout.widthX-2*inset)+'" height="'+(layout.heightX-2*inset)+'" rx="'+Math.max(0,r-inset)+'" fill="none" stroke="white" stroke-width="'+b+'"/>'+elements+'</svg></div>';
+  root.innerHTML='<div class="preview-2d"><svg viewBox="'+(-rim)+' '+(-rim)+' '+visualWidth+' '+visualHeight+'" class="sign-svg" role="img" aria-label="Generated directional sign front preview">'+
+    '<rect x="'+(-rim)+'" y="'+(-rim)+'" width="'+visualWidth+'" height="'+visualHeight+'" rx="'+r+'" fill="'+face+'"/>'+
+    '<rect x="'+inset+'" y="'+inset+'" width="'+(layout.widthX-2*inset)+'" height="'+(layout.heightX-2*inset)+'" rx="'+Math.max(0,r-rim-inset)+'" fill="none" stroke="white" stroke-width="'+b+'"/>'+elements+'</svg></div>';
 }

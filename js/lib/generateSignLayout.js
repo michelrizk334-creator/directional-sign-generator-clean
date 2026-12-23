@@ -12,8 +12,10 @@ export function generateSignLayout(destinations,settings){
   const arrowCitySpacingX=Number.isFinite(requestedGap)&&requestedGap>=0&&settings.arrowCitySpacingX!==""?requestedGap:S.textToArrowSpacingX;
   const requestedIncrease=Number(settings.sharedArrowIncreaseFactor ?? 1);
   const sharedArrowIncreaseFactor=Number.isFinite(requestedIncrease)&&requestedIncrease>=1?requestedIncrease:1;
-  const marginX=S.outerRimX+S.borderWidthX+S.verticalBorderSpacingX;
-  const marginY=S.outerRimX+S.borderWidthX+S.horizontalBorderSpacingX;
+  // Nominal dimensions end at the outside edge of the white border.
+  // The colored contour is drawn externally and is not counted in K.x.
+  const marginX=S.borderWidthX+S.verticalBorderSpacingX;
+  const marginY=S.borderWidthX+S.horizontalBorderSpacingX;
   const raisedDepthX=Math.max(0,Number(settings.raisedDepthX)||0);
   const boardThicknessX=Math.max(0,Number(settings.boardThicknessX)||0);
   const warnings=new Set();

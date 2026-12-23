@@ -133,7 +133,8 @@ dimensions rounded to whole millimeters.
 
 Layers:
 - SIGN_PANEL — selected green or blue face, exact rounded outline and solid hatch.
-- SIGN_BORDER — white annular border, inset by the 0.05x colored outer rim.
+- SIGN_BORDER — white 0.25x annular border at the nominal panel perimeter.
+- SIGN_RIM — optional visible 0.05x colored external contour; the CAD panel and calculated dimensions exclude it. With this layer visible, overall drawing extents are 0.1x larger in each dimension.
 - SIGN_ARROW — closed arrow contours and solid hatches; circular arcs are DXF
   polyline bulges. The provisional 509 Bézier trace is flattened adaptively
   (0.05 mm chord tolerance).
@@ -194,6 +195,7 @@ the generated layout. The factor is saved per destination in project JSON.
 Consecutive city-name tiles stack without an extra interline gap: English
 (uppercase or lowercase) is 2.0x high and Arabic is 2.8x high. The top and
 bottom border clearances remain 0.5x, in addition to the 0.25x white border
-and 0.05x coloured rim on each side. If a larger arrow or other content
+on each side. The 0.05x coloured rim remains visible outside these nominal
+dimensions and is not included in K.x. If a larger arrow or other content
 requires extra height, its group still expands to keep all elements inside.
 Non-legend-only content retains its existing vertical stack spacing.

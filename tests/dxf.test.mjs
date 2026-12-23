@@ -67,11 +67,18 @@ test("DXF R2007 uses millimetres and real CAD entities instead of placeholders",
   }
 });
 
-test("CAD borders preserve the outer rim and true circular corner radii",()=>{
+test("CAD rim is a separate external layer; panel dimensions exclude it and corner radii remain circular",()=>{
   const x=200,l=generateSignLayout(rows("left"),{...defaultSettings,xHeightMM:x});
-  const es=entities(parse(exportDXF(l)));
-  const outlines=es.filter(e=>group(e,0)==="LWPOLYLINE"&&["SIGN_PANEL","SIGN_BORDER"].includes(group(e,8)));
-  for(const [index,inset,radius] of [[0,0,150],[1,10,140],[2,60,90]]){
+  const pairs=parse(exportDXF(l)),es=entities(pairs);
+  const outlines=es.filter(e=>group(e,0)==="LWPOLYLINE"&&["SIGN_RIM","SIGN_PANEL","SIGN_BORDER"].includes(group(e,8)));
+  assert.deepEqual(outlines.map(e=>group(e,8)),["SIGN_RIM","SIGN_PANEL","SIGN_BORDER","SIGN_BORDER"]);
+  const rim=es.find(e=>group(e,8)==="SIGN_RIM"&&group(e,0)==="HATCH");
+  assert.equal(group(rim,91),"2");
+  for(const [key,expected] of [["$EXTMIN",[-10,-10]],["$EXTMAX",[l.widthX*x+10,l.heightX*x+10]],["$LIMMIN",[0,0]],["$LIMMAX",[l.widthX*x,l.heightX*x]]]){
+    const i=pairs.findIndex(p=>p[0]===9&&p[1]===key);
+    near(Number(pairs[i+1][1]),expected[0]);near(Number(pairs[i+2][1]),expected[1]);
+  }
+  for(const [index,inset,radius] of [[0,-10,150],[1,0,140],[2,0,140],[3,50,90]]){
     const e=outlines[index],xs=e.filter(p=>p[0]===10).map(p=>Number(p[1])),ys=e.filter(p=>p[0]===20).map(p=>Number(p[1]));
     near(Math.min(...xs),inset);near(Math.min(...ys),inset);
     near(Math.max(...xs),l.widthX*x-inset);near(Math.max(...ys),l.heightX*x-inset);
