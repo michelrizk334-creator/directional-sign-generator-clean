@@ -173,6 +173,11 @@ them. No font binaries or glyph outlines are included in GitHub, projects,
 JSON or standalone HTML downloads. On another device, load the fonts again.
 The app preserves the original x-based width and spacing calculations;
 actual font glyphs are fitted to those existing allocated dimensions.
+English legends preserve typed capitalization (A–Z and a–z) and use their
+respective widths from the supplied Excel table. Both cases use a 2.0x tile
+with a baseline 0.5x above the bottom and a nominal 1.4x cap/ascender
+height. Lowercase body heights and descenders retain the original font
+proportions; the 0.5x border-to-tile clearance and other spacing rules are unchanged.
 The SARB preview uses its stroke geometry; visible stroke thickness may
 vary slightly from CAD lineweight.
 

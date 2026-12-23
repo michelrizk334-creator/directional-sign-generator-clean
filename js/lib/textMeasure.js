@@ -27,7 +27,7 @@ function measureWord(word,language,missing){
 }
 export function measureLegend(text,language){
   const raw=String(text??"").trim().normalize("NFKC");
-  const label=language==="english"?raw.toUpperCase():raw;
+  const label=raw; // Preserve the user-entered case; character widths are case-sensitive.
   const missing=new Set(), words=label.split(/\s+/u).filter(Boolean).map(label=>({label,widthX:measureWord(label,language,missing)}));
   return {label,words,widthX:words.reduce((s,w)=>s+w.widthX,0)+Math.max(0,words.length-1)*S.sameLanguageWords,missing:[...missing]};
 }

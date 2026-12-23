@@ -21,7 +21,7 @@ test("drawing dimensions, rotations and mirrors",()=>{
 });
 test("stored character widths and contextual joining",()=>{
   near(measureEnglishTextX("STADIUM"),9.47);
-  near(measureEnglishTextX("stadium A"),11.83);
+  near(measureEnglishTextX("stadium A"),9.77);
   near(measureArabicTextX("ببب"),0.84+0.7+1.96);
   near(measureArabicTextX("اب"),0.42+2.1);
   near(measureArabicTextX("لا"),1.12);
@@ -450,5 +450,25 @@ test("independent explicit factors scale each arrow uniformly, including single-
       assert.ok(a.xX+a.widthX<=b.xX+1e-8||b.xX+b.widthX<=a.xX+1e-8||a.yX+a.heightX<=b.yX+1e-8||b.yX+b.heightX<=a.yX+1e-8);
     }
     assert.ok(l.widthX>=base.widthX-1e-8&&l.heightX>=base.heightX-1e-8);
+  }
+});
+
+test("lowercase widths are exact, case is preserved, and mixed-case labels share the English tile",()=>{
+  const widths=[1.11,1.17,1.03,1.19,1.09,0.75,1.14,1.12,0.54,0.58,1.08,0.62,1.64,1.12,1.18,1.18,1.18,0.73,0.97,0.81,1.15,0.98,1.47,1.04,0.97,0.97];
+  [..."abcdefghijklmnopqrstuvwxyz"].forEach((c,i)=>near(measureEnglishTextX(c),widths[i]));
+  near(measureEnglishTextX("Stadium"),7.81);
+  for(const side of ["left","right"]){
+    const rows=[{id:"case",arrowCode:"501",arabic:"",english:"Stadium City",routeNumber:"",textSide:side,showArrow:"no"}];
+    const layout=generateSignLayout(rows,{...defaultSettings,xHeightMM:150});
+    const e=layout.elements.find(e=>e.type==="text");
+    assert.equal(e.label,"Stadium City");
+    assert.deepEqual(e.words.map(w=>w.label),["Stadium","City"]);
+    near(e.widthX,7.81+1+1.48+0.54+0.81+0.97);
+    near(e.heightX,2);near(e.baselineX,1.5);near(e.fontSizeX,1.4);
+    near(e.heightX-e.baselineX,0.5);
+    near(e.xX,0.8);near(e.yX,0.8);
+    near(layout.widthX-e.widthX,1.6);near(layout.heightX-e.heightX,1.6);
+    const root={};renderSign2D(root,layout);
+    assert.match(root.innerHTML,/>Stadium<\/text>/);assert.match(root.innerHTML,/>City<\/text>/);
   }
 });

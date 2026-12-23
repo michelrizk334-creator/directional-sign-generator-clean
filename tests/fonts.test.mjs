@@ -56,15 +56,29 @@ test("invalid font files are rejected; original fonts can be tested locally with
     assert.deepEqual([Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),
       Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))],m.slice(1));
   }
-  for(const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-()")assert.ok(english.glyph(c)?.path);
+  for(const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-()")assert.ok(english.glyph(c)?.path);
+  // The original local TTF uses a shared cap reference and has shorter
+  // lowercase bodies, ascenders, and descenders. All fit the supplied tile.
+  const scale=1.4/english.capHeight;
+  for(const c of "abcdefghijklmnopqrstuvwxyz"){
+    const glyph=english.glyph(c);
+    assert.ok(glyph.maxY*scale<=1.5+1e-8,c);
+    assert.ok(glyph.minY*scale>=-0.5-1e-8,c);
+  }
+  assert.ok(english.glyph("a").maxY<english.glyph("H").maxY);
+  assert.ok(english.glyph("g").minY<0);
   const {setLocalSignFont,localLegendWord}=await import("../js/lib/signFonts.js");
   setLocalSignFont("english",await buf("SANSSB__.TTF"));
   setLocalSignFont("arabic",await buf("sarb.shx"));
-  const l=generateSignLayout([{id:"a",arabic:"قطنا سيتي ي ى",english:"QATANA",textSide:"right",showArrow:"no"}],defaultSettings);
+  const l=generateSignLayout([{id:"a",arabic:"قطنا سيتي ي ى",english:"Qatana City",textSide:"right",showArrow:"no"}],defaultSettings);
   for(const e of l.elements.filter(e=>e.type==="text")){
     const w=e.words[0],markup=localLegendWord(e,w,e.xX,e.yX+e.baselineX);
     assert.match(markup,/<path/);
     assert.match(markup,e.language==="arabic"?/SARB/:/SansSerif Bold/);
+    if(e.language==="english"){
+      assert.equal(e.label,"Qatana City");
+      assert.match(localLegendWord(e,e.words[1],e.xX,e.yX+e.baselineX),/SansSerif Bold/);
+    }
     if(e.language==="arabic"){
       const count=word=>(localLegendWord(e,word,e.xX,e.yX+e.baselineX).match(/data-yeh-dot/g)||[]).length;
       assert.deepEqual(e.words.map(count),[0,2,2,0]);

@@ -1,17 +1,18 @@
 // User-provided Kuwait guide sign dimensional rules and character drawings.
 // x is the common reference length for English and Arabic lettering and other elements.
-// The manual defines x by lowercase English letter height; project uses uppercase English legends.
+// The manual defines x by lowercase English letter height. Both cases share the same English tile.
 // All numerical distances below are multipliers of x, not absolute lengths.
 // Data only: no layout, rendering, or word-width algorithms are defined here.
 export const LETTERING_RULES_X = Object.freeze({
   english: Object.freeze({
+    lowercaseReferenceHeight: 1.0, // Nominal body height; ascenders and descenders follow the font.
     uppercaseHeight: 1.4,
     strokeWidth: 0.2,
     tileHeight: 2.0,
     baselineToBottom: 0.5,
     baselineToTop: 1.5,
     uppercaseTopClearance: 0.1,
-    uppercaseOnly: true,
+    uppercaseOnly: false,
   }),
   arabic: Object.freeze({
     alefHeight: 1.4,

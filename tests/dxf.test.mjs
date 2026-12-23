@@ -101,3 +101,17 @@ test("all catalog arrows export closed contours at layout positions; 509 alone f
     assert.equal(Number(group(arrow,90)),vertices.length);
   }
 });
+
+test("mixed-case English DXF words remain editable, with native cap-height and specified widths",()=>{
+  const x=150, l=generateSignLayout([{id:"a",english:"Stadium City",arabic:"",routeNumber:"",showArrow:"no",textSide:"left"}],{...defaultSettings,xHeightMM:x});
+  const e=l.elements.find(e=>e.type==="text");
+  const texts=entities(parse(exportDXF(l))).filter(t=>group(t,0)==="TEXT"&&group(t,7)==="SIGN_ENGLISH");
+  assert.deepEqual(texts.map(t=>group(t,1)),["Stadium","City"]);
+  for(let i=0;i<texts.length;i++){
+    const t=texts[i];
+    near(Number(group(t,40)),1.4*x);
+    near(Number(group(t,20)),(l.heightX-e.yX-e.baselineX)*x);
+    near(Number(group(t,11))-Number(group(t,10)),e.words[i].widthX*x);
+  }
+  near(Number(group(texts[1],10))-Number(group(texts[0],11)),x);
+});
