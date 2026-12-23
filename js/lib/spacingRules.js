@@ -6,7 +6,7 @@ export const spacingRules={
   wordSpacingX:S.sameLanguageWords,
   arabicEnglishSpacingX:S.arabicToEnglishSameLine,
   textToArrowSpacingX:S.textOrNumeralToArrowLogoCardinal,
-  rowGapX:S.verticalStack,
+  rowGapX:S.verticalStack, // For stacks of non-legend-only content; text tiles stack directly.
   textToNumeralSpacingX:S.textToNumeral,
   prefixToWordSpacingX:S.prefixToWord,
   betweenSymbolsSpacingX:S.betweenArrowLogoCardinal,

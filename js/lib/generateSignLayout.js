@@ -34,7 +34,8 @@ export function generateSignLayout(destinations,settings){
         fontSizeX:arabic?L.arabic.alefHeight:L.english.uppercaseHeight});
     }
     const textWidthX=Math.max(0,...legends.map(l=>l.widthX));
-    const textHeightX=legends.reduce((s,l)=>s+l.heightX,0)+Math.max(0,legends.length-1)*S.rowGapX;
+    // The language-specific tiles already include their vertical buffers.
+    const textHeightX=legends.reduce((s,l)=>s+l.heightX,0);
     const route=measureLegend(destination.routeNumber,"english");
     if(route.missing.length) warnings.add("Approximate width for unsupported route character(s): "+route.missing.join(" "));
     const routeWidthX=route.label?route.widthX+0.5:0,routeHeightX=route.label?L.english.tileHeight:0;
@@ -100,13 +101,15 @@ export function generateSignLayout(destinations,settings){
     g.arrowOffsetX=size?column.offsetX:0;
     g.alignToColumn=!!size&&column.hasLegend;
     g.widthX=size?g.arrowOffsetX+size.widthX:0;
-    let cursor=0,hasContent=false,textTop=Infinity,textBottom=-Infinity;
+    let cursor=0,previousContent=null,textTop=Infinity,textBottom=-Infinity;
     for(const row of g.rows){
       if(row.contentHeightX>0){
-        if(hasContent) cursor+=S.rowGapX;
+        // No extra gap between consecutive city-name tiles. Preserve the
+        // existing stack spacing for non-legend-only content (e.g. route rows).
+        if(previousContent&&(!previousContent.legends.length||!row.legends.length)) cursor+=S.rowGapX;
         row.localY=cursor;
         cursor+=row.contentHeightX;
-        hasContent=true;
+        previousContent=row;
       }else row.localY=cursor;
       if(row.legends.length){
         const textY=row.localY+(row.contentHeightX-row.textHeightX)/2;
@@ -132,11 +135,20 @@ export function generateSignLayout(destinations,settings){
     g.heightX=maxY-minY;
   }
 
+  // Adjacent groups with text at their meeting edges also stack tile-to-tile.
+  // Keep the former gap for arrow-only/route-only groups.
+  const groupGapAfter=(index)=>{
+    const a=groups[index],b=groups[index+1];
+    if(!b)return 0;
+    const last=a.rows.filter(row=>row.contentHeightX>0).at(-1);
+    const first=b.rows.find(row=>row.contentHeightX>0);
+    return last?.legends.length&&first?.legends.length?0:S.rowGapX;
+  };
   const widthX=Math.max(0,...groups.map(g=>g.widthX))+2*marginX;
-  const heightX=groups.reduce((s,g)=>s+g.heightX,0)+Math.max(0,groups.length-1)*S.rowGapX+2*marginY;
+  const heightX=groups.reduce((s,g,index)=>s+g.heightX+groupGapAfter(index),0)+2*marginY;
   const elements=[];
   let yX=marginY;
-  for(const g of groups){
+  for(const [groupIndex,g] of groups.entries()){
     const groupStartIndex=elements.length;
     const owner=g.arrowRow;
     const size=g.arrowSize;
@@ -155,7 +167,7 @@ export function generateSignLayout(destinations,settings){
         elements.push({id:row.destination.id+"-"+l.language,type:"text",label:l.label,words:l.words,language:l.language,
           xX:textX,yX:textY,widthX:l.widthX,heightX:l.heightX,
           baselineX:l.baselineX,fontSizeX:l.fontSizeX,fill:"white",raisedDepthX});
-        textY+=l.heightX+S.rowGapX;
+        textY+=l.heightX;
       }
       if(row.routeWidthX){
         // Preserve route placement beyond an arrow; with no shared arrow,
@@ -175,7 +187,7 @@ export function generateSignLayout(destinations,settings){
         e.xX=widthX-e.xX-e.widthX;
       }
     }
-    yX+=g.heightX+S.rowGapX;
+    yX+=g.heightX+groupGapAfter(groupIndex);
   }
   const signColor=getSignColor(settings.signColor);
   return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,arrowCitySpacingX,sharedArrowIncreaseFactor,outerRimX:S.outerRimX,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),

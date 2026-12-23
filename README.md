@@ -189,3 +189,11 @@ uniformly, including when it is shared by several destinations. Hidden arrows
 retain their saved value but do not affect the sign. Older projects migrate
 the former shared-arrow setting into the relevant arrows without changing
 the generated layout. The factor is saved per destination in project JSON.
+
+### Vertical legend stacking
+Consecutive city-name tiles stack without an extra interline gap: English
+(uppercase or lowercase) is 2.0x high and Arabic is 2.8x high. The top and
+bottom border clearances remain 0.5x, in addition to the 0.25x white border
+and 0.05x coloured rim on each side. If a larger arrow or other content
+requires extra height, its group still expands to keep all elements inside.
+Non-legend-only content retains its existing vertical stack spacing.

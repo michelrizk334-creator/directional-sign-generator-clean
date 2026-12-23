@@ -316,7 +316,7 @@ test("no selected arrows produces a text-only sign; tall shared arrows expand si
   const without=generateSignLayout(rows,defaultSettings);
   assert.equal(without.elements.length,2);
   near(without.widthX,Math.max(measureEnglishTextX("ONE"),measureEnglishTextX("TWO"))+1.6);
-  near(without.heightX,2+0.5+2+1.6);
+  near(without.heightX,2+2+1.6);
   const tall=generateSignLayout([{...rows[0],showArrow:"yes",arrowCode:"511"},rows[1]],{...defaultSettings,xHeightMM:15});
   const arrow=tall.elements.find(e=>e.type==="arrow"),text=tall.elements.filter(e=>e.type==="text");
   near(arrow.heightX*15,550);
@@ -471,4 +471,44 @@ test("lowercase widths are exact, case is preserved, and mixed-case labels share
     const root={};renderSign2D(root,layout);
     assert.match(root.innerHTML,/>Stadium<\/text>/);assert.match(root.innerHTML,/>City<\/text>/);
   }
+});
+
+test("bilingual city legend tiles stack directly, retaining border clearance and rim",()=>{
+  const x=200;
+  for(const side of ["left","right"]){
+    const rows=[
+      {id:"a",arabic:"كفر سوسة",english:"Kafar Suseh",routeNumber:"",arrowCode:"501",showArrow:"yes",textSide:side},
+      {id:"b",arabic:"ماروتا سيتي",english:"Marota City",routeNumber:"",arrowCode:"501",showArrow:"no",textSide:side}
+    ];
+    for(const separate of [false,true]){
+      rows[1].showArrow=separate?"yes":"no";
+      const layout=generateSignLayout(rows,{...defaultSettings,xHeightMM:x,arrowCitySpacingX:1});
+      const tiles=layout.elements.filter(e=>e.type==="text").sort((a,b)=>a.yX-b.yX);
+      assert.deepEqual(tiles.map(t=>t.heightX),[2.8,2,2.8,2]);
+      near(tiles[0].yX,0.05+0.25+0.5);
+      for(let i=1;i<tiles.length;i++)near(tiles[i].yX,tiles[i-1].yX+tiles[i-1].heightX);
+      near(layout.heightX-(tiles.at(-1).yX+tiles.at(-1).heightX),0.8);
+      near(layout.heightX,11.2);assert.equal(layout.heightMM,2240);
+      near(layout.widthX,16.88);assert.equal(layout.widthMM,3376);
+      const arrows=layout.elements.filter(e=>e.type==="arrow");
+      for(const a of arrows){near(a.widthX,2.5);near(a.heightX,3);}
+      if(!separate)near(arrows[0].yX+arrows[0].heightX/2,layout.heightX/2);
+    }
+  }
+});
+
+test("no additional gap at a text-side change; symbol-only groups retain their spacing",()=>{
+  const rows=[
+    {id:"a",arabic:"",english:"One",showArrow:"no",textSide:"left"},
+    {id:"b",arabic:"مدينة",english:"",showArrow:"no",textSide:"right"}
+  ];
+  const layout=generateSignLayout(rows,defaultSettings);
+  const a=layout.elements[0],b=layout.elements[1];
+  near(b.yX,a.yX+a.heightX);
+  near(layout.heightX,2+2.8+1.6);
+  const arrows=generateSignLayout([
+    {id:"a",arrowCode:"501",showArrow:"yes",textSide:"left"},
+    {id:"b",arrowCode:"501",showArrow:"yes",textSide:"left"}
+  ],defaultSettings);
+  near(arrows.elements[1].yX-arrows.elements[0].yX-arrows.elements[0].heightX,0.5);
 });
