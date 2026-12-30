@@ -1,6 +1,8 @@
+import { DEFAULT_HIGHWAY_CODE } from "./highwayCodes.js";
 import { SIGN_SPACING_RULES_X } from "./letteringRules.js";
 
 export const defaultSettings = {
+  highwayCode: DEFAULT_HIGHWAY_CODE,
   xHeightMM: 200,
   layoutType: "4-10",
   signColor: "green",

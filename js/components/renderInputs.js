@@ -1,10 +1,10 @@
 import { SIGN_SPACING_RULES_X } from "../data/letteringRules.js";
-import { kuwaitArrows } from "../data/kuwaitArrows.js";
+import { HIGHWAY_CODES, getHighwayCode } from "../data/highwayCodes.js";
 import { arrowPreviewSVG } from "./renderArrowPreview.js";
 
-function destinationCard(destination, index) {
+function destinationCard(destination, index, arrows) {
   const showArrow = destination.showArrow !== "no";
-  const options = kuwaitArrows
+  const options = arrows
     .map((arrow) => `<option value="${arrow.code}" ${arrow.code === destination.arrowCode ? "selected" : ""}>${arrow.code} - ${arrow.name}</option>`)
     .join("");
 
@@ -69,6 +69,7 @@ function escapeAttribute(value) {
 }
 
 export function renderInputs(root, state, handlers) {
+  const code = getHighwayCode(state.settings.highwayCode);
   root.innerHTML = `
     <div class="panel-heading">
       <p class="eyebrow">Input</p>
@@ -77,6 +78,12 @@ export function renderInputs(root, state, handlers) {
     </div>
 
     <div class="settings-grid">
+      <label style="grid-column: 1 / -1">
+        Highway code
+        <select id="highway-code">
+          ${HIGHWAY_CODES.map(c => `<option value="${c.id}"${c.id === code.id ? " selected" : ""}>${c.label}</option>`).join("")}
+        </select>
+      </label>
       <label>
         x height (mm)
         <input id="x-height" type="number" min="1" value="${state.settings.xHeightMM}" />
@@ -119,13 +126,16 @@ export function renderInputs(root, state, handlers) {
     </div>
 
     <div class="destination-list">
-      ${state.destinations.map(destinationCard).join("")}
+      ${state.destinations.map((d, i) => destinationCard(d, i, code.arrows)).join("")}
       <p style="margin:0;color:var(--muted);font-size:12px;line-height:1.4">To share one arrow, choose Yes for the first destination and No for the following destinations on the same text side.</p>
     </div>
 
     <button class="primary-button" id="add-destination" type="button">Add destination</button>
   `;
 
+  root.querySelector("#highway-code").addEventListener("change", (event) => {
+    handlers.updateSettings({ highwayCode: getHighwayCode(event.target.value).id });
+  });
   root.querySelector("#x-height").addEventListener("input", (event) => {
     handlers.updateSettings({ xHeightMM: Number(event.target.value) });
   });

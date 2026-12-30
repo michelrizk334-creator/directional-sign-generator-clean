@@ -1,5 +1,5 @@
 import { defaultSettings, sampleDestinations } from "./data/sampleSign.js";
-import { generateSignLayout } from "./lib/generateSignLayout.js";
+import { getHighwayCode } from "./data/highwayCodes.js";
 import { generate3DSign } from "./lib/generate3DSign.js";
 import { exportDXF, downloadTextFile } from "./lib/exportDXF.js";
 import { renderInputs } from "./components/renderInputs.js";
@@ -44,7 +44,7 @@ function newDestination() {
 }
 
 function getGeneratedData() {
-  const layout = generateSignLayout(state.destinations, state.settings);
+  const layout = getHighwayCode(state.settings.highwayCode).generateLayout(state.destinations, state.settings);
   const model = generate3DSign(layout);
   return { layout, model };
 }

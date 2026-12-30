@@ -1,11 +1,9 @@
 import { defaultSettings } from "../data/sampleSign.js";
-import { kuwaitArrows } from "../data/kuwaitArrows.js";
-import { generateSignLayout } from "./generateSignLayout.js";
+import { getHighwayCode } from "../data/highwayCodes.js";
 
 export const PROJECT_FORMAT = "directional-sign-project";
 export const PROJECT_VERSION = 1;
 export const LIBRARY_KEY = "directional-sign-generator:projects:v1";
-const arrowCodes = new Set(kuwaitArrows.map(a => a.code));
 
 function record(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -40,7 +38,10 @@ export function normalizeProject(data) {
     throw new Error("The project is missing its sign inputs.");
   }
   const s = data.settings;
+  const code = getHighwayCode(s.highwayCode);
+  const arrowCodes = new Set(code.arrows.map(a => a.code));
   const settings = {
+    highwayCode: code.id,
     xHeightMM: numeric(s.xHeightMM, defaultSettings.xHeightMM, 0, true),
     layoutType: choice(s.layoutType, ["4-10", "4-11", "4-12"], defaultSettings.layoutType),
     signColor: choice(s.signColor, ["green", "blue"], defaultSettings.signColor),
@@ -74,7 +75,7 @@ export function normalizeProject(data) {
   // global factor applied only to arrows with more than one city; use the
   // layout's already-resolved value rather than duplicating grouping rules.
   if(destinations.some(d=>d.arrowIncreaseFactor===undefined)){
-    const layout=generateSignLayout(destinations,settings);
+    const layout=code.generateLayout(destinations,settings);
     const factors=new Map(layout.elements.filter(e=>e.type==="arrow").map(e=>[e.id,e.arrowIncreaseFactor]));
     for(const d of destinations)if(d.arrowIncreaseFactor===undefined)
       d.arrowIncreaseFactor=factors.get(d.id+"-arrow")??1;
