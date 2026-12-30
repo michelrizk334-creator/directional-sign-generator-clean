@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prestige Worldwide S.A.L.</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Kuwait Road Code · Phase 1</p>
+          <h1>Prestige Worldwide S.A.L.</h1>
+          <p>
+            Enter the content inside the sign. The app calculates the sign dimensions from x-based rules,
+            generates a 2D layout, shows a simple 3D board preview, and exports JSON/DXF data.
+          </p>
+        </div>
+        <div class="hero-badge">Content → x-rules → 3D sign</div>
+      </header>
+
+      <section class="panel project-panel" id="project-panel" aria-label="Sign project">
+        <div class="project-heading">
+          <h2>Sign project</h2>
+          <p id="project-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="project-controls">
+          <label>
+            Sign name
+            <input id="project-name" type="text" maxlength="120" placeholder="Untitled sign" />
+          </label>
+          <div class="project-actions">
+            <button id="new-sign" type="button" class="secondary-button">New Sign</button>
+            <button id="save-sign" type="button" class="primary-button">Save Sign</button>
+            <button id="save-sign-as" type="button" class="secondary-button">Save As</button>
+            <button id="download-project" type="button" class="secondary-button">Download JSON</button>
+            <button id="load-project" type="button" class="secondary-button">Load JSON</button>
+            <button id="export-standalone" type="button" class="secondary-button">Export Standalone HTML</button>
+            <input id="project-file" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+        <div class="project-library" id="project-library">
+          <label>
+            Saved signs
+            <select id="saved-signs"><option value="">No saved signs yet</option></select>
+          </label>
+          <button id="load-saved-sign" type="button" class="secondary-button" disabled>Load Sign</button>
+          <button id="delete-saved-sign" type="button" class="danger-button" disabled>Delete saved</button>
+        </div>
+        <p id="project-storage-note">Saved signs are stored in this browser on this device. Download JSON to back up or share an editable sign.</p>
+      </section>
+
+      <section class="workspace">
+        <aside id="input-panel" class="panel input-panel"></aside>
+
+        <section class="preview-stack">
+          <div id="output-dimensions" class="panel"></div>
+
+          <section class="panel">
+            <div class="panel-heading horizontal-heading">
+              <div>
+                <p class="eyebrow">2D front view</p>
+                <h2>Generated sign layout</h2>
+                <p>Width and height are calculated outputs, not user inputs.</p>
+              </div>
+              <div id="layout-pill" class="layout-pill">Layout 4-10</div>
+            </div>
+            <div class="font-controls">
+              <button id="load-local-fonts" type="button" class="secondary-button">Load local CAD fonts</button>
+              <input id="local-font-files" type="file" accept=".ttf,.shx" multiple hidden />
+              <button id="clear-local-fonts" type="button" class="secondary-button">Clear local fonts</button>
+              <p id="local-font-status" role="status" aria-live="polite"></p>
+            </div>
+            <div id="sign-preview-2d"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading horizontal-heading">
+              <div>
+                <p class="eyebrow">3D preview</p>
+                <h2>Sign board with physical thickness</h2>
+                <p>The 2D generated face is shown on a simplified 3D board.</p>
+              </div>
+              <div id="depth-pill" class="depth-pill">Depth: 0 mm</div>
+            </div>
+            <div id="sign-preview-3d"></div>
+          </section>
+
+          <section class="panel export-panel">
+            <div class="panel-heading horizontal-heading">
+              <div>
+                <p class="eyebrow">Export foundation</p>
+                <h2>AutoCAD preparation</h2>
+                <p>Export a millimetre-scale 2D DXF with closed outlines, solid fills, and editable lettering, or the full JSON layout record.</p>
+              </div>
+              <div class="export-actions">
+                <button id="export-json" type="button" class="secondary-button">Export Layout JSON</button>
+                <button id="export-dxf" type="button" class="secondary-button">Export 2D DXF</button>
+                <button id="export-civil3d" type="button" class="primary-button">Export Civil 3D Package (2D)</button>
+                <button id="export-civil3d-3d" type="button" class="primary-button">Export Civil 3D Package (3D)</button>
+              </div>
+            </div>
+            <p id="civil3d-export-status" role="status" aria-live="polite"></p>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
