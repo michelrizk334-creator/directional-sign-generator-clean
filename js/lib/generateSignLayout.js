@@ -194,5 +194,6 @@ export function generateSignLayout(destinations,settings){
   const signColor=getSignColor(settings.signColor);
   return {layoutType:settings.layoutType,signColor,backgroundHex:SIGN_COLORS[signColor].face,arrowCitySpacingX,sharedArrowIncreaseFactor,outerRimX:S.outerRimX,xHeightMM,widthX,heightX,widthMM:toMM(widthX,xHeightMM),heightMM:toMM(heightX,xHeightMM),
     boardThicknessX,boardThicknessMM:toMM(boardThicknessX,xHeightMM),raisedDepthX,raisedDepthMM:toMM(raisedDepthX,xHeightMM),
+    shapeDepthX:Math.max(0,Number(settings.shapeDepthX ?? raisedDepthX)||0),borderDepthX:Math.max(0,Number(settings.borderDepthX ?? raisedDepthX)||0),
     rowHeightX:Math.max(0,...groups.map(g=>g.heightX)),warnings:[...warnings],elements};
 }

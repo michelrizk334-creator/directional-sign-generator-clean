@@ -199,3 +199,10 @@ on each side. The 0.05x coloured rim remains visible outside these nominal
 dimensions and is not included in K.x. If a larger arrow or other content
 requires extra height, its group still expands to keep all elements inside.
 Non-legend-only content retains its existing vertical stack spacing.
+
+
+## Civil 3D native 3D solids (updated importer)
+
+Panel thickness, letter extrusion, arrow / symbol extrusion and white border extrusion are independent x-based settings. Depths are measured from the front face; e.g. x=200 mm, panel=0.10x, lettering=0.025x, arrows=0.03x, border=0.01x gives a 20 mm panel, 5 mm letters, 6 mm arrows and 2 mm white border. These are examples, not engineering specifications. The colored rim remains separate and outside nominal K.x dimensions. The 3D preview is still a simplified board visualisation.
+
+Use **Export Civil 3D Package (3D)** and the updated IMPORTSIGN DLL. Loaded local fonts are needed to trace the lettering, but the resulting DWG uses outline solids rather than text entities (no font installation is needed to display them). Letter contours are sampled from the same glyphs as the website preview, using a grid of x/512 for typical word sizes; unusually long words are limited by canvas size. This is approximate geometry, not a fabrication-certified model. Exact circular arrow/board outlines remain arc bulges. Unsupported glyphs fail export rather than being substituted. Zero feature depth produces a flat region. The original 2D export and editable sign project remain available.

@@ -10,7 +10,7 @@ import { initProjectManager } from "./components/projectManager.js";
 import { readEmbeddedProject } from "./lib/standaloneProject.js";
 import { initLocalFonts, updateFontStatus, getLocalFontFiles } from "./lib/signFonts.js";
 import { createProject, projectFilename } from "./lib/signProject.js";
-import { createCivil3DPackage, downloadPackage } from "./lib/civil3dPackage.js";
+import { createCivil3DPackage, createCivil3DModelPackage, downloadPackage } from "./lib/civil3dPackage.js";
 
 const embeddedProject = readEmbeddedProject();
 const state = {
@@ -118,6 +118,16 @@ document.getElementById("export-civil3d")?.addEventListener("click", () => {
   } catch (error) {
     status.textContent = error.message || String(error);
   }
+});
+
+document.getElementById("export-civil3d-3d")?.addEventListener("click", () => {
+  const status=document.getElementById("civil3d-export-status");
+  try {
+    const {layout}=getGeneratedData();
+    const project=createProject(document.getElementById("project-name")?.value||"Directional sign",state.settings,state.destinations);
+    downloadPackage(projectFilename(project.name+"-civil3d-3d","zip"),createCivil3DModelPackage(layout,project,getLocalFontFiles()));
+    status.textContent="3D package downloaded. Use IMPORTSIGN with the updated DLL and open the resulting DWG in an isometric shaded view.";
+  } catch(error){status.textContent=error.message||String(error);}
 });
 
 projects = initProjectManager(document.getElementById("project-panel"), {

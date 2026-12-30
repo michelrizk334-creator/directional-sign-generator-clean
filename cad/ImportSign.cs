@@ -15,6 +15,7 @@ namespace DirectionalSignImporter
     public class SignCommands
     {
         private const string DxfName = "directional-sign.dxf";
+        private const string ModelName = "directional-sign-3d.txt";
         private const long MaxEntry = 64L * 1024 * 1024;
         private static readonly string[] FontNames = { "sanssb__.ttf", "sarb.shx" };
 
@@ -27,6 +28,8 @@ namespace DirectionalSignImporter
             string staging = null;
             var createdFonts = new List<string>();
             bool saved = false;
+            bool modeled = false;
+            int solidCount = 0;
             try
             {
                 var open = new PromptOpenFileOptions("\nSelect a directional sign ZIP or DXF:")
@@ -52,12 +55,14 @@ namespace DirectionalSignImporter
                 staging = Path.Combine(directory, ".sign-import-" + Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(staging);
                 string dxf = Path.Combine(staging, DxfName);
+                string model = Path.Combine(staging, ModelName);
                 var fonts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 if (packaged)
                 {
                     using (var zip = ZipFile.OpenRead(source))
                     {
-                        ExtractEntry(zip, DxfName, dxf, true);
+                        modeled = ExtractEntry(zip, ModelName, model, false);
+                        if (!modeled) ExtractEntry(zip, DxfName, dxf, true);
                         foreach (string name in FontNames)
                         {
                             string local = Path.Combine(staging, name);
@@ -84,11 +89,16 @@ namespace DirectionalSignImporter
                 }
                 string dwg = Path.Combine(staging, "sign.dwg");
                 string log = Path.Combine(staging, "import.log");
-                using (var db = new Database(false, true))
+                using (var db = new Database(modeled, true))
                 {
-                    db.DxfIn(dxf, log);
-                    if (db.Insunits != UnitsValue.Millimeters)
-                        throw new InvalidDataException("The DXF does not declare millimetres. Export it from the sign generator.");
+                    if (modeled)
+                        solidCount = SolidSignBuilder.Build(db, model);
+                    else
+                    {
+                        db.DxfIn(dxf, log);
+                        if (db.Insunits != UnitsValue.Millimeters)
+                            throw new InvalidDataException("The DXF does not declare millimetres. Export it from the sign generator.");
+                    }
                     // Native, separate AutoCAD drawing: no changes to the current document.
                     db.SaveAs(dwg, DwgVersion.AC1032);
                 }
@@ -103,8 +113,13 @@ namespace DirectionalSignImporter
                 saved = true;
                 ed.WriteMessage("\nSaved native DWG: " + target);
                 ed.WriteMessage("\nUnits: millimetres. Current drawing was not modified.");
-                ed.WriteMessage("\nInstall the licensed sanssb__.ttf in Windows and ensure sarb.shx is in the AutoCAD Support File Search Path if needed. Open the new DWG to verify lettering.");
-                if (fonts.Count < 2) ed.WriteMessage("\nWarning: one or both custom font files were not supplied.");
+                if (modeled)
+                    ed.WriteMessage("\nNative 3D model: " + solidCount + " solids. Open the DWG, use Zoom Extents, choose an isometric view and a shaded visual style. Lettering is geometry; no font loading is required.");
+                else
+                {
+                    ed.WriteMessage("\nInstall the licensed sanssb__.ttf in Windows and ensure sarb.shx is in the AutoCAD Support File Search Path if needed. Open the new DWG to verify lettering.");
+                    if (fonts.Count < 2) ed.WriteMessage("\nWarning: one or both custom font files were not supplied.");
+                }
             }
             catch (System.Exception ex)
             {

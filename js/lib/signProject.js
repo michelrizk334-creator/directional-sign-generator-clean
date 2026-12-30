@@ -47,7 +47,9 @@ export function normalizeProject(data) {
     arrowCitySpacingX: numeric(s.arrowCitySpacingX, defaultSettings.arrowCitySpacingX, 0),
     sharedArrowIncreaseFactor: numeric(s.sharedArrowIncreaseFactor, defaultSettings.sharedArrowIncreaseFactor, 1),
     boardThicknessX: numeric(s.boardThicknessX, defaultSettings.boardThicknessX, 0),
-    raisedDepthX: numeric(s.raisedDepthX, defaultSettings.raisedDepthX, 0)
+    raisedDepthX: numeric(s.raisedDepthX, defaultSettings.raisedDepthX, 0),
+    shapeDepthX: numeric(s.shapeDepthX, s.raisedDepthX ?? defaultSettings.raisedDepthX, 0),
+    borderDepthX: numeric(s.borderDepthX, s.raisedDepthX ?? defaultSettings.raisedDepthX, 0)
   };
   const used = new Set();
   const destinations = data.destinations.map((d, index) => {

@@ -7,7 +7,9 @@ export const defaultSettings = {
   arrowCitySpacingX: SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal,
   sharedArrowIncreaseFactor: 1,
   boardThicknessX: 0.4,
-  raisedDepthX: 0.05
+  raisedDepthX: 0.05,
+  shapeDepthX: 0.05,
+  borderDepthX: 0.05
 };
 
 export const sampleDestinations = [

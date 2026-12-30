@@ -1,4 +1,5 @@
 import { exportDXF } from "./exportDXF.js";
+import { buildSolidProfiles, serializeSolidProfiles } from "./exportSolidProfiles.js";
 
 const encoder = new TextEncoder();
 function crc32(bytes) {
@@ -52,4 +53,15 @@ export function downloadPackage(filename, bytes) {
   const url=URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));
   const a=document.createElement("a");a.href=url;a.download=filename;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+// Deliberately omit the 2D DXF: an old importer must reject this package
+// rather than silently return a flat drawing. Fonts stay on the user's device.
+export function createCivil3DModelPackage(layout,project,fonts=[]){
+  const recipe=serializeSolidProfiles(buildSolidProfiles(layout,fonts));
+  return zipStored([
+    {name:"directional-sign-3d.txt",bytes:encoder.encode(recipe)},
+    {name:"sign-project.json",bytes:encoder.encode(JSON.stringify(project,null,2))},
+    {name:"README.txt",bytes:encoder.encode("Use the updated DirectionalSignImporter DLL and IMPORTSIGN. Select this ZIP; save a new native 3D DWG. Millimetres: panel back at Z=0, panel front at Z=panel thickness. Raised profiles start on the front. Zero depth gives a flat region. Text is traced geometry, not editable CAD text; edit the project JSON in the sign generator. No fonts are needed to display the 3D geometry. Nominal dimensions exclude the optional coloured rim. Inspect the sign before engineering use.")}
+  ]);
 }

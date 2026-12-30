@@ -101,12 +101,20 @@ export function renderInputs(root, state, handlers) {
         <input id="arrow-city-spacing" type="number" min="0" step="any" value="${state.settings.arrowCitySpacingX ?? SIGN_SPACING_RULES_X.textOrNumeralToArrowLogoCardinal}" />
       </label>
       <label>
-        Board thickness (x)
+        Panel thickness (x)
         <input id="board-thickness" type="number" min="0" step="0.05" value="${state.settings.boardThicknessX}" />
       </label>
       <label>
-        Raised element depth (x)
+        Letter extrusion from panel (x)
         <input id="raised-depth" type="number" min="0" step="0.01" value="${state.settings.raisedDepthX}" />
+      </label>
+      <label>
+        Arrow / symbol extrusion from panel (x)
+        <input id="shape-depth" type="number" min="0" step="any" value="${state.settings.shapeDepthX ?? state.settings.raisedDepthX}" />
+      </label>
+      <label>
+        White border extrusion from panel (x)
+        <input id="border-depth" type="number" min="0" step="any" value="${state.settings.borderDepthX ?? state.settings.raisedDepthX}" />
       </label>
     </div>
 
@@ -143,6 +151,13 @@ export function renderInputs(root, state, handlers) {
   root.querySelector("#raised-depth").addEventListener("input", (event) => {
     handlers.updateSettings({ raisedDepthX: Number(event.target.value) });
   });
+  for(const [id,field] of [["shape-depth","shapeDepthX"],["border-depth","borderDepthX"]]){
+    root.querySelector("#"+id).addEventListener("change",event=>{
+      const raw=event.target.value,value=Number(raw);
+      if(raw.trim()!==""&&Number.isFinite(value)&&value>=0) handlers.updateSettings({[field]:value});
+      else event.target.value=state.settings[field]??state.settings.raisedDepthX;
+    });
+  }
   root.querySelector("#add-destination").addEventListener("click", handlers.addDestination);
 
   root.querySelectorAll("[data-field]").forEach((input) => {

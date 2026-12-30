@@ -14,8 +14,20 @@ export function renderOutput(root, layout, model) {
         <strong>${layout.heightMM} mm</strong>
       </div>
       <div class="metric">
-        <span>Thickness</span>
+        <span>Panel thickness</span>
         <strong>${model.depthMM} mm</strong>
+      </div>
+      <div class="metric">
+        <span>Letter depth</span>
+        <strong>${Number((layout.raisedDepthX*layout.xHeightMM).toFixed(3))} mm</strong>
+      </div>
+      <div class="metric">
+        <span>Arrow / symbol depth</span>
+        <strong>${Number(((layout.shapeDepthX??layout.raisedDepthX)*layout.xHeightMM).toFixed(3))} mm</strong>
+      </div>
+      <div class="metric">
+        <span>Border depth</span>
+        <strong>${Number(((layout.borderDepthX??layout.raisedDepthX)*layout.xHeightMM).toFixed(3))} mm</strong>
       </div>
       <div class="metric">
         <span>Elements</span>
