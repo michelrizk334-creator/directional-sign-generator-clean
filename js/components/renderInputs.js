@@ -79,7 +79,7 @@ export function renderInputs(root, state, handlers) {
 
     <div class="settings-grid">
       <label style="grid-column: 1 / -1">
-        Highway code
+        <span style="font-size: 1.25rem; font-weight: 700">Highway code</span>
         <select id="highway-code">
           ${HIGHWAY_CODES.map(c => `<option value="${c.id}"${c.id === code.id ? " selected" : ""}>${c.label}</option>`).join("")}
         </select>
