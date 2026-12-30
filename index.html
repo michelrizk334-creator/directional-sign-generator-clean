@@ -66,6 +66,7 @@
               </div>
               <div id="layout-pill" class="layout-pill">Layout 4-10</div>
             </div>
+            <p style="font-size:14px;line-height:1.55">Click <strong>Load local CAD fonts</strong> and select <code>sarb.shx</code> for Arabic and <code>SANSSB__.TTF</code> for English and route numbers. Hold Ctrl to select both files, then click Open. Check the font status below for “exact local font”.</p>
             <div class="font-controls">
               <button id="load-local-fonts" type="button" class="secondary-button">Load local CAD fonts</button>
               <input id="local-font-files" type="file" accept=".ttf,.shx" multiple hidden />
@@ -92,7 +93,7 @@
               <div>
                 <p class="eyebrow">Export foundation</p>
                 <h2>AutoCAD preparation</h2>
-                <p>Export a millimetre-scale 2D DXF with closed outlines, solid fills, and editable lettering, or the full JSON layout record.</p>
+                <p>Choose a 2D drawing with editable text or a 3D model with raised lettering and symbols.</p>
               </div>
               <div class="export-actions">
                 <button id="export-json" type="button" class="secondary-button">Export Layout JSON</button>
@@ -102,6 +103,19 @@
               </div>
             </div>
             <p id="civil3d-export-status" role="status" aria-live="polite"></p>
+            <section aria-labelledby="dwg-guide" style="margin-top:18px;border-top:1px solid #dce4ec;padding-top:16px;font-size:14px;line-height:1.6;overflow-wrap:anywhere">
+              <h3 id="dwg-guide" style="margin:0 0 10px">How to create a 3D DWG</h3>
+              <ol style="margin:0;padding-left:1.5em;display:grid;gap:8px">
+                <li>Under <strong>Generated sign layout</strong>, click <strong>Load local CAD fonts</strong>. Select <code>sarb.shx</code> (Arabic) and <code>SANSSB__.TTF</code> (English and numbers), then click <strong>Open</strong>.</li>
+                <li>Set a positive panel thickness and choose the letter, arrow, symbol and border depths. Click <strong>Export Civil 3D Package (3D)</strong> and save the ZIP in your fonts folder for convenience.</li>
+                <li>Open <strong>Civil 3D</strong> and open a drawing. If the importer is not installed, run <code>NETLOAD</code> and select the 3D-capable DirectionalSignImporter DLL for your Civil 3D year.</li>
+                <li>Run <code>IMPORTSIGN</code> or click <strong>FL Engineering → Signage → Import Directional Sign</strong>. Select the downloaded <strong>ZIP without extracting it</strong>.</li>
+                <li>Choose a new DWG filename in your fonts folder. Wait for the <strong>Saved native DWG</strong> message. The current drawing stays unchanged.</li>
+                <li>If you just replaced the DLL or need to reload fonts, save your work, close all Civil 3D windows and restart Civil 3D. Otherwise, continue directly to step 7.</li>
+                <li>Open the newly saved <strong>DWG</strong>. Choose an isometric view and run <code>VSCURRENT</code> → <strong>Shaded</strong> to see the colours and extrusion. Use Zoom Extents if needed.</li>
+              </ol>
+              <p style="margin:12px 0 0">The 3D DWG stores letters as geometry, so you can save it in any folder. To change the wording, edit the sign in the generator and export it again.</p>
+            </section>
           </section>
         </section>
       </section>
