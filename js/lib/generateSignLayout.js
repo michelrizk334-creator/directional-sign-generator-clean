@@ -1,4 +1,4 @@
-import { marker513A, ink513A } from "./kuwait513A.js";
+import { marker513A, ink513A, is513B } from "./kuwait513A.js";
 import { shield512 } from "./kuwait512.js";
 import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
 import { getArrowByCode } from "../data/kuwaitArrows.js";
@@ -43,10 +43,12 @@ export function generateSignLayout(destinations,settings){
     const route=measureLegend(destination.routeNumber,"english");
     if(route.missing.length) warnings.add("Approximate width for unsupported route character(s): "+route.missing.join(" "));
     const is512=destination.routeStyle==="512";
-    const is513A=ink513A(destination.routeStyle);
-    if(is513A && route.label && !/^[0-9]+$/.test(route.label)) warnings.add("513A expects a route number, for example 40.");
-    const routeWidthX=route.label?is513A?marker513A.side:(is512?shield512.width/xHeightMM:route.widthX+0.5):0;
-    const routeHeightX=route.label?is513A?marker513A.side:(is512?shield512.height/xHeightMM:L.english.tileHeight):0;
+    const has513Plate=ink513A(destination.routeStyle);
+    if(is513B(destination.routeStyle)){
+      if(route.label && !/^[0-9]{3}$/.test(route.label))warnings.add("513B expects three digits, for example 306.");
+    }else if(has513Plate && route.label && !/^[0-9]+$/.test(route.label)) warnings.add("513A expects a route number, for example 40.");
+    const routeWidthX=route.label?has513Plate?marker513A.side:(is512?shield512.width/xHeightMM:route.widthX+0.5):0;
+    const routeHeightX=route.label?has513Plate?marker513A.side:(is512?shield512.height/xHeightMM:L.english.tileHeight):0;
     return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,
       textSide:destination.textSide==="left"?"left":"right",
       contentHeightX:Math.max(textHeightX,routeHeightX)};

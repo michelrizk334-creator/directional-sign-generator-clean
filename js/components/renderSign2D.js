@@ -78,7 +78,7 @@ function routeElement(element){
   if(ink){
     const plate=`<rect x="${element.xX}" y="${element.yX}" width="${element.widthX}" height="${element.heightX}" rx="${marker513A.radius}" fill="white"/>`;
     const text=lines513A(element).map(legend).join("").replaceAll('="white"', '="'+ink+'"');
-    return '<g data-route="513A">'+plate+text+'</g>';
+    return `<g data-route="${element.routeStyle.slice(0,4)}">`+plate+text+'</g>';
   }
   if(element.routeStyle==="512")return shieldSVG(element)+shieldLines(element).map(legend).join("");
   const inset=0.25;

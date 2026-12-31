@@ -9,16 +9,22 @@ import { exportDXF } from "../js/lib/exportDXF.js";
 import { sarbWord } from "../js/lib/sarbText.js";
 import { SARB_CAP_HEIGHT } from "../js/data/sarbEncoding.js";
 
-for(const [routeStyle,color] of [["513A-blue","#00478A"],["513A-green","#03C605"]]){
+for(const [routeStyle,color] of [["513B-blue","#00478A"],["513B-green","#03C605"],["513A-blue","#00478A"],["513A-green","#03C605"]]){
   test(routeStyle+" renders and exports independently of panel colour",()=>{
     for(const xHeightMM of [150,300]){
-      const p=createProject("513A",{...defaultSettings,xHeightMM},[{...sampleDestinations[0],routeStyle,routeNumber:"40"}]);
+      const number=routeStyle.startsWith("513B")?"306":"40";
+      const p=createProject("513A",{...defaultSettings,xHeightMM},[{...sampleDestinations[0],routeStyle,routeNumber:number}]);
       const {destinations,settings}=parseProject(JSON.stringify(p));
       const layout=generateSignLayout(destinations,settings);
       const e=layout.elements.find(el=>el.type==="route");
       assert.deepEqual([e.widthX,e.heightX],[2.5,2.5]);
       const [ar,num]=lines513A(e);
-      assert.deepEqual([ar.label,num.label,num.baselineX,num.fontSizeX],["طريق","40",2.25,1]);
+      assert.deepEqual([ar.label,num.label,num.baselineX,num.fontSizeX],["طريق",number,2.25,1]);
+      if(number==="306"){
+        assert.ok(Math.abs(num.widthX-2.18)<1e-6);
+        assert.ok(Math.abs(num.xX-e.xX-.16)<1e-6);
+        assert.ok(!layout.warnings.some(w=>w.includes("513B")));
+      }
       const m=sarbWord(ar.label),scale=ar.fontSizeX/SARB_CAP_HEIGHT;
       assert.ok(Math.abs(ar.baselineX-m.maxY*scale-.25)<1e-9);
       assert.ok(Math.abs(ar.baselineX-m.minY*scale-.88)<1e-9);

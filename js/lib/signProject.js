@@ -68,7 +68,7 @@ export function normalizeProject(data) {
       arrowCode, showArrow: choice(d.showArrow, ["yes", "no"], "yes"),
       textSide: choice(d.textSide, ["left", "right"], "right"),
       routeNumber: string(d.routeNumber),
-      routeStyle: choice(d.routeStyle, ["standard","512","513A-blue","513A-green"], "standard"),
+      routeStyle: choice(d.routeStyle, ["standard","512","513A-blue","513A-green","513B-blue","513B-green"], "standard"),
       ...(d.arrowIncreaseFactor===undefined?{}:{arrowIncreaseFactor:numeric(d.arrowIncreaseFactor,1,1)})
     };
   });

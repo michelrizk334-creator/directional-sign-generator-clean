@@ -29,7 +29,9 @@ function destinationCard(destination, index, arrows) {
             <option value="standard">Standard rectangle</option>
             <option value="512" ${destination.routeStyle === "512" ? "selected" : ""}>512 – Kuwait route shield</option>
             <option value="513A-blue" ${destination.routeStyle === "513A-blue" ? "selected" : ""}>513A – Blue on white</option>
+            <option value="513B-blue" ${destination.routeStyle === "513B-blue" ? "selected" : ""}>513B – Blue on white (3 digits)</option>
             <option value="513A-green" ${destination.routeStyle === "513A-green" ? "selected" : ""}>513A – Green on white</option>
+            <option value="513B-green" ${destination.routeStyle === "513B-green" ? "selected" : ""}>513B – Green on white (3 digits)</option>
           </select>
         </label>
         <label>
