@@ -14,11 +14,25 @@ function arch(radius,y,bottom){
     return [92-radius*Math.cos(t),y-radius*Math.sin(t)];
   }),[92+radius,bottom]];
 }
+// 530 finial: open crescent, narrow support, separate plinth and dome foot.
+// Keep the stacked pieces distinct, including in the extruded profiles.
+function moonArc(cx,cy,r,start,end){
+  return Array.from({length:49},(_,i)=>{
+    const t=(start+(end-start)*i/48)*Math.PI/180;
+    return [cx+r*Math.cos(t),cy+r*Math.sin(t)];
+  });
+}
+const moon=[
+  ...moonArc(92,19,5.25,-93,-321),
+  ...moonArc(94.1,17.93,4.802,69.4,236.6)
+];
 const shapes=[
   [box(31,98,122,71),box(44,117,17.5,16),box(122.5,117,17.5,16),arch(13,126,153)],
   [arch(46.5,85.5,94)],
-  [[[90,39],[90,36],[87,36],[87,31],[90,31],[90,27],[94,27],[94,31],[97,31],[97,36],[94,36],[94,39]]],
-  [[[92,15],[89,16],[87.5,18],[87,21],[88,23],[90,25],[94,26],[97,24],[98,22],[95,23],[92,22],[90.5,20],[90.5,18]]]
+  [box(90.55,35.6,2.9,3.3)],
+  [box(87.5,30.4,9,4.3)],
+  [box(89.6,25.2,4.8,4.2)],
+  [moon]
 ];
 // 531 shares the 530 plate. Fit two circular arcs through the tips and
 // left extrema in the same 184-unit frame. CAD uses two bulges per arc.

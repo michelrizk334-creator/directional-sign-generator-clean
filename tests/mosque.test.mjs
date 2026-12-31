@@ -28,3 +28,13 @@ for(const [mosque,color] of [["530-blue","00478A"],["530-green","03C605"]])test(
    assert.ok(Math.abs(Math.max(e.xX,c.xX)-Math.min(e.xX+3,c.xX+5)-.5)<1e-6);
  }
 });
+
+test("530 has a separate crescent and three distinct rectangular supports",()=>{
+ const layout=generateSignLayout([{id:"mosque",showArrow:"no",services:["530-green"]}],defaultSettings);
+ const parts=buildSolidProfiles(layout).filter(p=>p.layer==="SIGN_MOSQUE"&&p.loops.length===1).map(p=>p.loops[0]);
+ assert.deepEqual(parts.slice(-4).map(loop=>loop.length),[4,4,4,98]);
+ const [foot,base,stem,moon]=parts.slice(-4);
+ for(const [lower,upper] of [[foot,base],[base,stem],[stem,moon]]){
+   assert.ok(Math.max(...lower.map(p=>p[1]))<Math.min(...upper.map(p=>p[1])));
+ }
+});
