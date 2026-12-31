@@ -186,7 +186,7 @@ export function buildSolidProfiles(layout,fonts=[],canvasFactory=(w,h)=>{const c
       if(symbolColor){
         const {face,details}=symbolCAD(e,layout);
         add("SIGN_ROUTE",white,board,shapes,[face]);
-        for(const loops of details)add(e.routeStyle.startsWith("539-")?"SIGN_CAMPING":e.routeStyle.startsWith("538-")?"SIGN_PICNIC":e.routeStyle.startsWith("537-")?"SIGN_HOSPITAL":e.routeStyle.startsWith("536-")?"SIGN_REFRESHMENTS":e.routeStyle.startsWith("535-")?"SIGN_RESTAURANT":e.routeStyle.startsWith("534-")?"SIGN_LODGING":e.routeStyle.startsWith("533-")?"SIGN_REPAIR":e.routeStyle.startsWith("532-")?"SIGN_FUEL":e.routeStyle.startsWith("531-")?"SIGN_CRESCENT":"SIGN_MOSQUE",symbolColor.slice(1),board+shapes,shapes,loops);
+        for(const loops of details)add(e.routeStyle.startsWith("540-")?"SIGN_TELEPHONE":e.routeStyle.startsWith("539-")?"SIGN_CAMPING":e.routeStyle.startsWith("538-")?"SIGN_PICNIC":e.routeStyle.startsWith("537-")?"SIGN_HOSPITAL":e.routeStyle.startsWith("536-")?"SIGN_REFRESHMENTS":e.routeStyle.startsWith("535-")?"SIGN_RESTAURANT":e.routeStyle.startsWith("534-")?"SIGN_LODGING":e.routeStyle.startsWith("533-")?"SIGN_REPAIR":e.routeStyle.startsWith("532-")?"SIGN_FUEL":e.routeStyle.startsWith("531-")?"SIGN_CRESCENT":"SIGN_MOSQUE",symbolColor.slice(1),board+shapes,shapes,loops);
         continue;
       }
       const planeColor=airportInk(e.routeStyle);

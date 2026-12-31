@@ -111,8 +111,19 @@ const campingShapes=[[
   [[68,129.5],[92,91.5],[116,129.5]]
 ]];
 const campingInk=style=>style==="539-blue"||style==="539-green"?marker513A.inks[style.replace("539","513A")]:null;
-export const symbolInk=style=>campingInk(style)||picnicInk(style)||hospitalInk(style)||refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
-const symbolShapes=e=>campingInk(e.routeStyle)?campingShapes:picnicInk(e.routeStyle)?picnicShapes:hospitalInk(e.routeStyle)?[[hospitalH]]:refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
+// 540 handset traced in the 184-unit frame. The two end caps are separate.
+const upperGrip=Array.from({length:33},(_,i)=>{
+  const t=i/32;
+  return [67.5+12.5*t*t,94.5-69*t];
+});
+upperGrip.push([83,22.5],[87,19.5],[92,17],[97,16],[103,15.5],[95.5,58.5],
+  [92.5,59],[90,60.5],[88,63],[87,66],[86.5,69]);
+const receiver=[[107,16.5],[114,18],[116,19],[117,21],[109.5,57],[108.5,59],[106,59.5],[100,58.5]];
+const reflectHandset=points=>points.slice().reverse().map(([x,y])=>[x,189-y]);
+const phoneShapes=[[[...upperGrip,...reflectHandset(upperGrip).slice(0,-1)]],[receiver],[reflectHandset(receiver)]];
+const phoneInk=style=>style==="540-blue"||style==="540-green"?marker513A.inks[style.replace("540","513A")]:null;
+export const symbolInk=style=>phoneInk(style)||campingInk(style)||picnicInk(style)||hospitalInk(style)||refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
+const symbolShapes=e=>phoneInk(e.routeStyle)?phoneShapes:campingInk(e.routeStyle)?campingShapes:picnicInk(e.routeStyle)?picnicShapes:hospitalInk(e.routeStyle)?[[hospitalH]]:refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
 const arcRadius=span=>(span*span+46*46)/(2*span);
 const outer=arcRadius(123),inner=arcRadius(95);
 const crescentPath=`M154 46 A${outer} ${outer} 0 1 0 154 138 A${inner} ${inner} 0 1 1 154 46Z`;

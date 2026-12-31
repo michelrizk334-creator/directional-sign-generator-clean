@@ -26,7 +26,7 @@ test("one selector, add a second, change colour, remove, and clear",()=>{
   const d={...sampleDestinations[0]};
   renderInputs(root,{settings:defaultSettings,destinations:[d]},{updateDestination(i,k,v){d[k]=v;}});
   assert.equal(root.innerHTML.match(/data-service="code"/g).length,1);
-  assert.equal(root.innerHTML.match(/<option value="5(?:19|3[0-9])"/g).length,11);
+  assert.equal(root.innerHTML.match(/<option value="5(?:19|3[0-9]|40)"/g).length,12);
   const change=(row,service,value)=>panel.change({target:{dataset:{row,service},value}});
   const click=i=>panel.click({target:{hasAttribute:k=>k===(i===undefined?"data-add-service":"data-remove-service"),dataset:{removeService:i}}});
   change(0,"code","538");change(0,"color","green");click();change(1,"code","519");
