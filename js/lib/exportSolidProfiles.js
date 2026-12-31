@@ -1,5 +1,6 @@
 // 3D recipe: geometry is generated from the same x-based layout and locally
 // selected font glyphs as the preview. No font is needed in the receiving DWG.
+import { mosqueInk, mosqueCAD } from "../lib/kuwait530.js";
 import { airportInk, airportCAD } from "../lib/kuwait519.js";
 import { cardinalFor, cardinalLines, cardinalCAD } from "../lib/kuwaitCardinals.js";
 import { ink513A, lines513A, plate513A, is514, ringCAD514 } from "./kuwait513A.js";
@@ -181,6 +182,13 @@ export function buildSolidProfiles(layout,fonts=[],canvasFactory=(w,h)=>{const c
     if(e.type==="arrow")add("SIGN_ARROW",white,board,shapes,[arrowPolyline(e,layout)]);
     else if(e.type==="text")legend(e,e.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
     else if(e.type==="route"){
+      const mosqueColor=mosqueInk(e.routeStyle);
+      if(mosqueColor){
+        const {face,details}=mosqueCAD(e,layout);
+        add("SIGN_ROUTE",white,board,shapes,[face]);
+        for(const loops of details)add("SIGN_MOSQUE",mosqueColor.slice(1),board+shapes,shapes,loops);
+        continue;
+      }
       const planeColor=airportInk(e.routeStyle);
       if(planeColor){
         const [face,plane]=airportCAD(e,layout);

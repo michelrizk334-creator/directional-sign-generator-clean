@@ -1,3 +1,4 @@
+import { mosqueStyles } from "../lib/kuwait530.js";
 import { airport } from "../lib/kuwait519.js";
 import { cardinals } from "../lib/kuwaitCardinals.js";
 import { defaultSettings } from "../data/sampleSign.js";
@@ -70,6 +71,7 @@ export function normalizeProject(data) {
       arrowCode, showArrow: choice(d.showArrow, ["yes", "no"], "yes"),
       textSide: choice(d.textSide, ["left", "right"], "right"),
       routeNumber: string(d.routeNumber),
+      mosque: choice(d.mosque, ["none",...mosqueStyles], "none"),
       airport: choice(d.airport, ["none",...airport.styles], "none"),
       cardinal: choice(d.cardinal, ["none",...cardinals.map(c=>c.key)], "none"),
       routeStyle: choice(d.routeStyle, ["standard","512","513A-blue","513A-green","513B-blue","513B-green","514-blue","514-green"], "standard"),

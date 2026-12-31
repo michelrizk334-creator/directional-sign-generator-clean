@@ -1,3 +1,4 @@
+import { mosqueMM, mosqueInk } from "../lib/kuwait530.js";
 import { airport, airportInk } from "../lib/kuwait519.js";
 import { cardinalFor, plate } from "../lib/kuwaitCardinals.js";
 import { marker513A, ink513A, is513B, is514 } from "./kuwait513A.js";
@@ -57,10 +58,13 @@ export function generateSignLayout(destinations,settings){
     const otherWidth=badgeWidth+(cardinal?plate.width+(badgeWidth?plate.gap:0):0);
     const hasAirport=!!airportInk(destination.airport);
     const airportOffset=otherWidth+(otherWidth?plate.gap:0);
-    const routeWidthX=hasAirport?airportOffset+airport.side:otherWidth;
-    return {hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
+    const priorWidth=hasAirport?airportOffset+airport.side:otherWidth;
+    const mosqueSide=mosqueInk(destination.mosque)?mosqueMM/xHeightMM:0;
+    const mosqueOffset=priorWidth+(priorWidth?plate.gap:0);
+    const routeWidthX=mosqueSide?mosqueOffset+mosqueSide:priorWidth;
+    return {mosqueSide,mosqueOffset,hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
       textSide:destination.textSide==="left"?"left":"right",
-      contentHeightX:Math.max(textHeightX,routeHeightX,hasAirport?airport.side:0,cardinal?plate.height:0)};
+      contentHeightX:Math.max(textHeightX,routeHeightX,mosqueSide,hasAirport?airport.side:0,cardinal?plate.height:0)};
   }).filter(row=>row.arrow||row.legends.length||row.routeWidthX);
 
   // A visible arrow begins a group; following arrowless destinations on
@@ -192,6 +196,9 @@ export function generateSignLayout(destinations,settings){
         // Preserve route placement beyond an arrow; with no shared arrow,
         // put a route after its city using the normal text-to-numeral gap.
         const routeX=hasText?(size?arrowX+size.widthX+S.textToArrowSpacingX:textX+row.textWidthX+S.textToNumeralSpacingX):textX;
+        if(row.mosqueSide)elements.push({id:row.destination.id+"-mosque",type:"route",routeStyle:row.destination.mosque,
+          label:"Mosque",xX:routeX+row.mosqueOffset,yX:rowY+(row.contentHeightX-row.mosqueSide)/2,
+          widthX:row.mosqueSide,heightX:row.mosqueSide,raisedDepthX});
         if(row.hasAirport)elements.push({id:row.destination.id+"-airport",type:"route",routeStyle:row.destination.airport,
           label:"Airport",xX:routeX+row.airportOffset,yX:rowY+(row.contentHeightX-airport.side)/2,
           widthX:airport.side,heightX:airport.side,raisedDepthX});
