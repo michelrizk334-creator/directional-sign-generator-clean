@@ -1,3 +1,4 @@
+import { shield512 } from "./kuwait512.js";
 import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
 import { getArrowByCode } from "../data/kuwaitArrows.js";
 import { arrowSizeX } from "./arrowGeometry.js";
@@ -40,7 +41,9 @@ export function generateSignLayout(destinations,settings){
     const textHeightX=legends.reduce((s,l)=>s+l.heightX,0);
     const route=measureLegend(destination.routeNumber,"english");
     if(route.missing.length) warnings.add("Approximate width for unsupported route character(s): "+route.missing.join(" "));
-    const routeWidthX=route.label?route.widthX+0.5:0,routeHeightX=route.label?L.english.tileHeight:0;
+    const is512=destination.routeStyle==="512";
+    const routeWidthX=route.label?(is512?shield512.width/xHeightMM:route.widthX+0.5):0;
+    const routeHeightX=route.label?(is512?shield512.height/xHeightMM:L.english.tileHeight):0;
     return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,
       textSide:destination.textSide==="left"?"left":"right",
       contentHeightX:Math.max(textHeightX,routeHeightX)};
@@ -175,7 +178,7 @@ export function generateSignLayout(destinations,settings){
         // Preserve route placement beyond an arrow; with no shared arrow,
         // put a route after its city using the normal text-to-numeral gap.
         const routeX=hasText?(size?arrowX+size.widthX+S.textToArrowSpacingX:textX+row.textWidthX+S.textToNumeralSpacingX):textX;
-        elements.push({id:row.destination.id+"-route",type:"route",label:row.route.label,words:row.route.words,language:"english",
+        elements.push({id:row.destination.id+"-route",type:"route",routeStyle:row.destination.routeStyle||"standard",label:row.route.label,words:row.route.words,language:"english",
           xX:routeX,yX:rowY+(row.contentHeightX-row.routeHeightX)/2,widthX:row.routeWidthX,heightX:row.routeHeightX,
           baselineX:L.english.baselineToTop,fontSizeX:L.english.uppercaseHeight,raisedDepthX});
       }

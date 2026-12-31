@@ -1,5 +1,6 @@
 // 3D recipe: geometry is generated from the same x-based layout and locally
 // selected font glyphs as the preview. No font is needed in the receiving DWG.
+import { shieldCAD, shieldLines } from "./kuwait512.js";
 import { arrowPolyline, roundedRectangle } from "./cadGeometry.js";
 import { spacingRules as S } from "./spacingRules.js";
 import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
@@ -177,6 +178,11 @@ export function buildSolidProfiles(layout,fonts=[],canvasFactory=(w,h)=>{const c
     if(e.type==="arrow")add("SIGN_ARROW",white,board,shapes,[arrowPolyline(e,layout)]);
     else if(e.type==="text")legend(e,e.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
     else if(e.type==="route"){
+      if(e.routeStyle==="512"){
+        add("SIGN_ROUTE",white,board,shapes,shieldCAD(e,layout));
+        for(const line of shieldLines(e))legend(line,"SIGN_ROUTE_TEXT");
+        continue;
+      }
       const left=e.xX*x,bottom=(layout.heightX-e.yX-e.heightX)*x,wr=e.widthX*x,hr=e.heightX*x,half=.04*x,rr=.18*x;
       add("SIGN_ROUTE",white,board,shapes,[roundedRectangle(left-half,bottom-half,wr+2*half,hr+2*half,rr+half),roundedRectangle(left+half,bottom+half,wr-2*half,hr-2*half,rr-half)]);
       legend({...e,xX:e.xX+.25,widthX:e.widthX-.5},"SIGN_ROUTE_TEXT");

@@ -1,3 +1,4 @@
+import { shieldCAD, shieldLines } from "./kuwait512.js";
 import { DXF_PREFIX, DXF_SUFFIX, MODEL_SPACE_HANDLE } from "../data/dxfTemplate.js";
 import { SIGN_COLORS, getSignColor } from "../data/signColors.js";
 import { spacingRules as S } from "./spacingRules.js";
@@ -123,6 +124,11 @@ export function exportDXF(layout) {
     }else if(element.type==="text"){
       legend(element,element.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
     }else if(element.type==="route"){
+      if(element.routeStyle==="512"){
+        filled(shieldCAD(element,layout),"SIGN_ROUTE");
+        for(const line of shieldLines(element))legend(line,"SIGN_ROUTE");
+        continue;
+      }
       const left=element.xX*x,bottom=(layout.heightX-element.yX-element.heightX)*x;
       const w=element.widthX*x,h=element.heightX*x,halfStroke=0.04*x,rr=0.18*x;
       filled([

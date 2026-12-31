@@ -24,8 +24,15 @@ function destinationCard(destination, index, arrows) {
           <input data-field="english" data-index="${index}" value="${escapeAttribute(destination.english)}" placeholder="Example: Kuwait City" />
         </label>
         <label>
-          Route number / shield text
-          <input data-field="routeNumber" data-index="${index}" value="${escapeAttribute(destination.routeNumber)}" placeholder="Optional, e.g. 40" />
+          Route marker
+          <select data-field="routeStyle" data-index="${index}">
+            <option value="standard">Standard rectangle</option>
+            <option value="512" ${destination.routeStyle === "512" ? "selected" : ""}>512 – Kuwait route shield</option>
+          </select>
+        </label>
+        <label>
+          Route number and letters
+          <input data-field="routeNumber" data-index="${index}" value="${escapeAttribute(destination.routeNumber)}" placeholder="Optional, e.g. A12 or 80 L" />
         </label>
         <label>
           Text position
@@ -204,7 +211,7 @@ export function renderInputs(root, state, handlers) {
           target.value=state.destinations[index].arrowIncreaseFactor??1;
         }
       });
-    } else if (input.dataset.field === "textSide") {
+    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle") {
       input.addEventListener("change", update);
     } else {
       input.addEventListener("input", update);

@@ -1,3 +1,4 @@
+import { shieldSVG, shieldLines } from "../lib/kuwait512.js";
 import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
 import { getArrowGeometry } from "../lib/arrowGeometry.js";
 import { spacingRules as S } from "../lib/spacingRules.js";
@@ -72,6 +73,7 @@ function legend(element){
   }).join("");
 }
 function routeElement(element){
+  if(element.routeStyle==="512")return shieldSVG(element)+shieldLines(element).map(legend).join("");
   const inset=0.25;
   return '<g><rect x="'+element.xX+'" y="'+element.yX+'" width="'+element.widthX+'" height="'+element.heightX+'" rx="0.18" fill="none" stroke="white" stroke-width="0.08"/>'+
     legend({...element,xX:element.xX+inset,widthX:element.widthX-2*inset})+'</g>';
