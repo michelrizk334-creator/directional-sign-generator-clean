@@ -1,4 +1,4 @@
-import { fuelInk, crescentInk, mosqueMM, mosqueInk } from "../lib/kuwait530.js";
+import { repairInk, fuelInk, crescentInk, mosqueMM, mosqueInk } from "../lib/kuwait530.js";
 import { airport, airportInk } from "../lib/kuwait519.js";
 import { cardinalFor, plate } from "../lib/kuwaitCardinals.js";
 import { marker513A, ink513A, is513B, is514 } from "./kuwait513A.js";
@@ -67,10 +67,13 @@ export function generateSignLayout(destinations,settings){
     const withCrescent=crescentSide?crescentOffset+crescentSide:withMosque;
     const fuelSide=fuelInk(destination.fuel)?mosqueMM/xHeightMM:0;
     const fuelOffset=withCrescent+(withCrescent?plate.gap:0);
-    const routeWidthX=fuelSide?fuelOffset+fuelSide:withCrescent;
-    return {fuelSide,fuelOffset,crescentSide,crescentOffset,mosqueSide,mosqueOffset,hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
+    const withFuel=fuelSide?fuelOffset+fuelSide:withCrescent;
+    const repairSide=repairInk(destination.repair)?mosqueMM/xHeightMM:0;
+    const repairOffset=withFuel+(withFuel?plate.gap:0);
+    const routeWidthX=repairSide?repairOffset+repairSide:withFuel;
+    return {repairSide,repairOffset,fuelSide,fuelOffset,crescentSide,crescentOffset,mosqueSide,mosqueOffset,hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
       textSide:destination.textSide==="left"?"left":"right",
-      contentHeightX:Math.max(textHeightX,routeHeightX,fuelSide,crescentSide,mosqueSide,hasAirport?airport.side:0,cardinal?plate.height:0)};
+      contentHeightX:Math.max(textHeightX,routeHeightX,repairSide,fuelSide,crescentSide,mosqueSide,hasAirport?airport.side:0,cardinal?plate.height:0)};
   }).filter(row=>row.arrow||row.legends.length||row.routeWidthX);
 
   // A visible arrow begins a group; following arrowless destinations on
@@ -202,6 +205,9 @@ export function generateSignLayout(destinations,settings){
         // Preserve route placement beyond an arrow; with no shared arrow,
         // put a route after its city using the normal text-to-numeral gap.
         const routeX=hasText?(size?arrowX+size.widthX+S.textToArrowSpacingX:textX+row.textWidthX+S.textToNumeralSpacingX):textX;
+        if(row.repairSide)elements.push({id:row.destination.id+"-repair",type:"route",routeStyle:row.destination.repair,
+          label:"Repair service",xX:routeX+row.repairOffset,yX:rowY+(row.contentHeightX-row.repairSide)/2,
+          widthX:row.repairSide,heightX:row.repairSide,raisedDepthX});
         if(row.fuelSide)elements.push({id:row.destination.id+"-fuel",type:"route",routeStyle:row.destination.fuel,
           label:"Fuel station",xX:routeX+row.fuelOffset,yX:rowY+(row.contentHeightX-row.fuelSide)/2,
           widthX:row.fuelSide,heightX:row.fuelSide,raisedDepthX});

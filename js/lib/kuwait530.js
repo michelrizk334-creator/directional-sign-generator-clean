@@ -26,8 +26,27 @@ export const crescentStyles=["531-blue","531-green"];
 export const crescentInk=style=>crescentStyles.includes(style)?marker513A.inks[style.replace("531","513A")]:null;
 export const fuelStyles=["532-blue","532-green"];
 export const fuelInk=style=>fuelStyles.includes(style)?marker513A.inks[style.replace("532","513A")]:null;
-export const symbolInk=style=>fuelInk(style)||crescentInk(style)||mosqueInk(style);
-const symbolShapes=e=>fuelInk(e.routeStyle)?fuelShapes:shapes;
+// 533 open jaw and round-ended handle traced in the shared 184-unit frame.
+const wrench=[[83.5,25],[85.5,40],[92,41.5],[99,38],[97,23]];
+function bend(a,b,c,d,x,y){
+  const [u,v]=wrench.at(-1);
+  for(let i=1;i<=16;i++){
+    const t=i/16,s=1-t;
+    wrench.push([u*s**3+3*a*s*s*t+3*c*s*t*t+x*t**3,v*s**3+3*b*s*s*t+3*d*s*t*t+y*t**3]);
+  }
+}
+bend(106,25,111,32,111,40);
+bend(111,49,99,51,99,58);
+wrench.push([99,155]);
+bend(99,163,85,163,85,155);
+wrench.push([85,58]);
+bend(85,51,73.5,50,73.5,41);
+bend(73.5,34,78,28,83.5,25);
+wrench.pop(); // Closed by the SVG and CAD renderers.
+export const repairStyles=["533-blue","533-green"];
+export const repairInk=style=>repairStyles.includes(style)?marker513A.inks[style.replace("533","513A")]:null;
+export const symbolInk=style=>repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
+const symbolShapes=e=>repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
 const arcRadius=span=>(span*span+46*46)/(2*span);
 const outer=arcRadius(123),inner=arcRadius(95);
 const crescentPath=`M154 46 A${outer} ${outer} 0 1 0 154 138 A${inner} ${inner} 0 1 1 154 46Z`;

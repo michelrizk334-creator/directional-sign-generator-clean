@@ -25,6 +25,14 @@ function destinationCard(destination, index, arrows) {
           <input data-field="english" data-index="${index}" value="${escapeAttribute(destination.english)}" placeholder="Example: Kuwait City" />
         </label>
         <label>
+          Repair service symbol
+          <select data-field="repair" data-index="${index}">
+            <option value="none">None</option>
+            <option value="533-blue" ${destination.repair==="533-blue"?"selected":""}>533 – Blue on white</option>
+            <option value="533-green" ${destination.repair==="533-green"?"selected":""}>533 – Green on white</option>
+          </select>
+        </label>
+        <label>
           Fuel station symbol
           <select data-field="fuel" data-index="${index}">
             <option value="none">None</option>
@@ -257,7 +265,7 @@ export function renderInputs(root, state, handlers) {
           target.value=state.destinations[index].arrowIncreaseFactor??1;
         }
       });
-    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle" || input.dataset.field === "cardinal" || input.dataset.field === "airport" || input.dataset.field === "mosque" || input.dataset.field === "crescent" || input.dataset.field === "fuel") {
+    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle" || input.dataset.field === "cardinal" || input.dataset.field === "airport" || input.dataset.field === "mosque" || input.dataset.field === "crescent" || input.dataset.field === "fuel" || input.dataset.field === "repair") {
       input.addEventListener("change", update);
     } else {
       input.addEventListener("input", update);
