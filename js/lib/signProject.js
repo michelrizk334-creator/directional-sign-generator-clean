@@ -1,4 +1,4 @@
-import { restaurantStyles, lodgingStyles, repairStyles, fuelStyles, crescentStyles, mosqueStyles } from "../lib/kuwait530.js";
+import { refreshmentsStyles, restaurantStyles, lodgingStyles, repairStyles, fuelStyles, crescentStyles, mosqueStyles } from "../lib/kuwait530.js";
 import { airport } from "../lib/kuwait519.js";
 import { cardinals } from "../lib/kuwaitCardinals.js";
 import { defaultSettings } from "../data/sampleSign.js";
@@ -71,6 +71,7 @@ export function normalizeProject(data) {
       arrowCode, showArrow: choice(d.showArrow, ["yes", "no"], "yes"),
       textSide: choice(d.textSide, ["left", "right"], "right"),
       routeNumber: string(d.routeNumber),
+      refreshments: choice(d.refreshments, ["none",...refreshmentsStyles], "none"),
       restaurant: choice(d.restaurant, ["none",...restaurantStyles], "none"),
       lodging: choice(d.lodging, ["none",...lodgingStyles], "none"),
       repair: choice(d.repair, ["none",...repairStyles], "none"),

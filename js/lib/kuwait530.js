@@ -68,8 +68,17 @@ const fork=[[94,54],[99,25],[100,25],[99.5,56],[102,56],[103.5,25],[104.5,25],
 const restaurantShapes=[[disc,knife,fork]];
 export const restaurantStyles=["535-blue","535-green"];
 export const restaurantInk=style=>restaurantStyles.includes(style)?marker513A.inks[style.replace("535","513A")]:null;
-export const symbolInk=style=>restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
-const symbolShapes=e=>restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
+// 536 cup and saucer traced in the common 184-unit service frame.
+const cupSide=Array.from({length:33},(_,i)=>{
+  const t=i/32;
+  return [129-11*t*t,46+86*t];
+});
+const cup=[...cupSide,[146,132],[129,145],[54,145],[36.5,132],
+  ...cupSide.slice().reverse().map(([x,y])=>[183-x,y])];
+export const refreshmentsStyles=["536-blue","536-green"];
+export const refreshmentsInk=style=>refreshmentsStyles.includes(style)?marker513A.inks[style.replace("536","513A")]:null;
+export const symbolInk=style=>refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
+const symbolShapes=e=>refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
 const arcRadius=span=>(span*span+46*46)/(2*span);
 const outer=arcRadius(123),inner=arcRadius(95);
 const crescentPath=`M154 46 A${outer} ${outer} 0 1 0 154 138 A${inner} ${inner} 0 1 1 154 46Z`;
