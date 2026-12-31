@@ -82,8 +82,31 @@ const hospitalH=[[1,.5],[2,.5],[2,2.5],[4,2.5],[4,.5],[5,.5],
   [5,5.5],[4,5.5],[4,3.5],[2,3.5],[2,5.5],[1,5.5]].map(([u,v])=>[184*u/6,184*v/6]);
 export const hospitalStyles=["537-blue","537-green"];
 export const hospitalInk=style=>hospitalStyles.includes(style)?marker513A.inks[style.replace("537","513A")]:null;
-export const symbolInk=style=>hospitalInk(style)||refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
-const symbolShapes=e=>hospitalInk(e.routeStyle)?[[hospitalH]]:refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
+// 538 picnic table, ground line and palm form one continuous silhouette.
+// Coordinates follow the reference grid in the shared 184-unit frame.
+const picnicOutline=[
+  [30,169.5],[30,168],[40,168],[47,157],[30,157],[30,150.5],[39,150.5],[39,154.5],
+  [48.5,154.5],[55,143],[39.5,143],[39.5,138],[83,138],[83,143],[69,143],
+  [76,154.5],[84,154.5],[84,150.5],[92.5,150.5],[92.5,157],[77,157],[84,168],
+  ...Array.from({length:33},(_,i)=>{const t=i/32;return [130-16*t+8*t*t,168-119*t];}),
+  [116,56],[111,63],[108,71],[106,79],[103,80.5],[101,79],[101,72],[103,64],
+  [107,57],[112,51],[119,46],[117,45],[108,49],[100,55],[95,61],[92,67],
+  [88.5,61],[93,54],[99,49],[107,45],[116,41],[114,39],[106,40],[98,42],
+  [91,47],[85,53],[84,44],[91,39],[99,36],[108,34],[119,35],[114,30],[108,27],
+  [99,26],[97,22],[108,20.5],[119,26],[124,35],[126,35],[128,26],[133,19],
+  [139,19.5],[140,22],[134,27],[130,35],[139,33],[153,33],[154,46],[150,46],
+  [148,39],[139,38],[135,40],[145,45],[151,54],[153,66],[150,67],[147,57],
+  [142,50],[134,47],[138,54],[143,62],[145.5,71],[145,79],[143,81],[140,80],
+  [139.5,71],[137,62],[132,54],
+  ...Array.from({length:33},(_,i)=>{const t=i/32;return [127+10*t*t,48+117*t];}),
+  [139,168],[148,168],[148,169.5]
+];
+const picnicShapes=[[picnicOutline,[[59.5,143],[64.5,143],[71.5,154.5],[53,154.5]],
+  [[51.5,157],[73,157],[79,168],[45,168]]]];
+export const picnicStyles=["538-blue","538-green"];
+export const picnicInk=style=>picnicStyles.includes(style)?marker513A.inks[style.replace("538","513A")]:null;
+export const symbolInk=style=>picnicInk(style)||hospitalInk(style)||refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
+const symbolShapes=e=>picnicInk(e.routeStyle)?picnicShapes:hospitalInk(e.routeStyle)?[[hospitalH]]:refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
 const arcRadius=span=>(span*span+46*46)/(2*span);
 const outer=arcRadius(123),inner=arcRadius(95);
 const crescentPath=`M154 46 A${outer} ${outer} 0 1 0 154 138 A${inner} ${inner} 0 1 1 154 46Z`;

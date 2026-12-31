@@ -25,6 +25,14 @@ function destinationCard(destination, index, arrows) {
           <input data-field="english" data-index="${index}" value="${escapeAttribute(destination.english)}" placeholder="Example: Kuwait City" />
         </label>
         <label>
+          Picnic area symbol
+          <select data-field="picnic" data-index="${index}">
+            <option value="none">None</option>
+            <option value="538-blue" ${destination.picnic==="538-blue"?"selected":""}>538 – Blue on white</option>
+            <option value="538-green" ${destination.picnic==="538-green"?"selected":""}>538 – Green on white</option>
+          </select>
+        </label>
+        <label>
           Hospital symbol
           <select data-field="hospital" data-index="${index}">
             <option value="none">None</option>
@@ -297,7 +305,7 @@ export function renderInputs(root, state, handlers) {
           target.value=state.destinations[index].arrowIncreaseFactor??1;
         }
       });
-    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle" || input.dataset.field === "cardinal" || input.dataset.field === "airport" || input.dataset.field === "mosque" || input.dataset.field === "crescent" || input.dataset.field === "fuel" || input.dataset.field === "repair" || input.dataset.field === "lodging" || input.dataset.field === "restaurant" || input.dataset.field === "refreshments" || input.dataset.field === "hospital") {
+    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle" || input.dataset.field === "cardinal" || input.dataset.field === "airport" || input.dataset.field === "mosque" || input.dataset.field === "crescent" || input.dataset.field === "fuel" || input.dataset.field === "repair" || input.dataset.field === "lodging" || input.dataset.field === "restaurant" || input.dataset.field === "refreshments" || input.dataset.field === "hospital" || input.dataset.field === "picnic") {
       input.addEventListener("change", update);
     } else {
       input.addEventListener("input", update);
