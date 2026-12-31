@@ -1,6 +1,6 @@
 // 3D recipe: geometry is generated from the same x-based layout and locally
 // selected font glyphs as the preview. No font is needed in the receiving DWG.
-import { ink513A, lines513A, plate513A } from "./kuwait513A.js";
+import { ink513A, lines513A, plate513A, is514, ringCAD514 } from "./kuwait513A.js";
 import { shieldCAD, shieldLines } from "./kuwait512.js";
 import { arrowPolyline, roundedRectangle } from "./cadGeometry.js";
 import { spacingRules as S } from "./spacingRules.js";
@@ -182,6 +182,7 @@ export function buildSolidProfiles(layout,fonts=[],canvasFactory=(w,h)=>{const c
       const ink=ink513A(e.routeStyle);
       if(ink){
         add("SIGN_ROUTE",white,board,shapes,[plate513A(e,layout)]);
+        if(is514(e.routeStyle))add("SIGN_ROUTE_RING",ink.slice(1),board+shapes,letters,ringCAD514(e,layout));
         for(const line of lines513A(e))legend(line,"SIGN_ROUTE_TEXT",ink.slice(1),board+shapes);
         continue;
       }

@@ -1,4 +1,4 @@
-import { marker513A, ink513A, lines513A } from "../lib/kuwait513A.js";
+import { marker513A, ink513A, lines513A, is514, ring514 } from "../lib/kuwait513A.js";
 import { shieldSVG, shieldLines } from "../lib/kuwait512.js";
 import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
 import { getArrowGeometry } from "../lib/arrowGeometry.js";
@@ -77,8 +77,9 @@ function routeElement(element){
   const ink=ink513A(element.routeStyle);
   if(ink){
     const plate=`<rect x="${element.xX}" y="${element.yX}" width="${element.widthX}" height="${element.heightX}" rx="${marker513A.radius}" fill="white"/>`;
+    const ring=is514(element.routeStyle)?`<circle cx="${element.xX+1.25}" cy="${element.yX+1.25}" r="${(ring514.outer+ring514.inner)/2}" stroke="${ink}" stroke-width="0.05" fill="none"/>`:"";
     const text=lines513A(element).map(legend).join("").replaceAll('="white"', '="'+ink+'"');
-    return `<g data-route="${element.routeStyle.slice(0,4)}">`+plate+text+'</g>';
+    return `<g data-route="${element.routeStyle.split("-")[0]}">`+plate+ring+text+'</g>';
   }
   if(element.routeStyle==="512")return shieldSVG(element)+shieldLines(element).map(legend).join("");
   const inset=0.25;

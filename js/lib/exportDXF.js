@@ -1,4 +1,4 @@
-import { ink513A, lines513A, plate513A } from "./kuwait513A.js";
+import { ink513A, lines513A, plate513A, is514, ringCAD514 } from "./kuwait513A.js";
 import { shieldCAD, shieldLines } from "./kuwait512.js";
 import { DXF_PREFIX, DXF_SUFFIX, MODEL_SPACE_HANDLE } from "../data/dxfTemplate.js";
 import { SIGN_COLORS, getSignColor } from "../data/signColors.js";
@@ -131,6 +131,7 @@ export function exportDXF(layout) {
         trueColor=0xffffff;
         filled([plate513A(element,layout)],"SIGN_ROUTE");
         trueColor=parseInt(ink.slice(1),16);
+        if(is514(element.routeStyle))filled(ringCAD514(element,layout),"SIGN_ROUTE");
         for(const line of lines513A(element))legend(line,"SIGN_ROUTE");
         trueColor=null;
         continue;
