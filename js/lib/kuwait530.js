@@ -45,8 +45,19 @@ bend(73.5,34,78,28,83.5,25);
 wrench.pop(); // Closed by the SVG and CAD renderers.
 export const repairStyles=["533-blue","533-green"];
 export const repairInk=style=>repairStyles.includes(style)?marker513A.inks[style.replace("533","513A")]:null;
-export const symbolInk=style=>repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
-const symbolShapes=e=>repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
+// 534 lodging. Coordinates traced in the shared 184-unit service frame.
+const bed=[[15,57],[27,57],[27,92],[157,92],[157,71],[169,71],[169,120],
+  [157,120],[157,108],[27,108],[27,120],[15,120]];
+const head=Array.from({length:64},(_,i)=>[41+9*Math.cos(i*Math.PI/32),78+9*Math.sin(i*Math.PI/32)]);
+const cover=[70,137].flatMap((center,j)=>Array.from({length:17},(_,i)=>{
+  const t=Math.PI+(j+i/16)*Math.PI/2;
+  return [center+15*Math.cos(t),87.5+15*Math.sin(t)];
+}));
+const lodgingShapes=[[bed],[head],[cover]];
+export const lodgingStyles=["534-blue","534-green"];
+export const lodgingInk=style=>lodgingStyles.includes(style)?marker513A.inks[style.replace("534","513A")]:null;
+export const symbolInk=style=>lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
+const symbolShapes=e=>lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
 const arcRadius=span=>(span*span+46*46)/(2*span);
 const outer=arcRadius(123),inner=arcRadius(95);
 const crescentPath=`M154 46 A${outer} ${outer} 0 1 0 154 138 A${inner} ${inner} 0 1 1 154 46Z`;
