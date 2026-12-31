@@ -1,4 +1,4 @@
-import { crescentStyles, mosqueStyles } from "../lib/kuwait530.js";
+import { fuelStyles, crescentStyles, mosqueStyles } from "../lib/kuwait530.js";
 import { airport } from "../lib/kuwait519.js";
 import { cardinals } from "../lib/kuwaitCardinals.js";
 import { defaultSettings } from "../data/sampleSign.js";
@@ -71,6 +71,7 @@ export function normalizeProject(data) {
       arrowCode, showArrow: choice(d.showArrow, ["yes", "no"], "yes"),
       textSide: choice(d.textSide, ["left", "right"], "right"),
       routeNumber: string(d.routeNumber),
+      fuel: choice(d.fuel, ["none",...fuelStyles], "none"),
       crescent: choice(d.crescent, ["none",...crescentStyles], "none"),
       mosque: choice(d.mosque, ["none",...mosqueStyles], "none"),
       airport: choice(d.airport, ["none",...airport.styles], "none"),

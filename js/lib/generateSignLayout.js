@@ -1,4 +1,4 @@
-import { crescentInk, mosqueMM, mosqueInk } from "../lib/kuwait530.js";
+import { fuelInk, crescentInk, mosqueMM, mosqueInk } from "../lib/kuwait530.js";
 import { airport, airportInk } from "../lib/kuwait519.js";
 import { cardinalFor, plate } from "../lib/kuwaitCardinals.js";
 import { marker513A, ink513A, is513B, is514 } from "./kuwait513A.js";
@@ -64,10 +64,13 @@ export function generateSignLayout(destinations,settings){
     const withMosque=mosqueSide?mosqueOffset+mosqueSide:priorWidth;
     const crescentSide=crescentInk(destination.crescent)?mosqueMM/xHeightMM:0;
     const crescentOffset=withMosque+(withMosque?plate.gap:0);
-    const routeWidthX=crescentSide?crescentOffset+crescentSide:withMosque;
-    return {crescentSide,crescentOffset,mosqueSide,mosqueOffset,hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
+    const withCrescent=crescentSide?crescentOffset+crescentSide:withMosque;
+    const fuelSide=fuelInk(destination.fuel)?mosqueMM/xHeightMM:0;
+    const fuelOffset=withCrescent+(withCrescent?plate.gap:0);
+    const routeWidthX=fuelSide?fuelOffset+fuelSide:withCrescent;
+    return {fuelSide,fuelOffset,crescentSide,crescentOffset,mosqueSide,mosqueOffset,hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
       textSide:destination.textSide==="left"?"left":"right",
-      contentHeightX:Math.max(textHeightX,routeHeightX,crescentSide,mosqueSide,hasAirport?airport.side:0,cardinal?plate.height:0)};
+      contentHeightX:Math.max(textHeightX,routeHeightX,fuelSide,crescentSide,mosqueSide,hasAirport?airport.side:0,cardinal?plate.height:0)};
   }).filter(row=>row.arrow||row.legends.length||row.routeWidthX);
 
   // A visible arrow begins a group; following arrowless destinations on
@@ -199,6 +202,9 @@ export function generateSignLayout(destinations,settings){
         // Preserve route placement beyond an arrow; with no shared arrow,
         // put a route after its city using the normal text-to-numeral gap.
         const routeX=hasText?(size?arrowX+size.widthX+S.textToArrowSpacingX:textX+row.textWidthX+S.textToNumeralSpacingX):textX;
+        if(row.fuelSide)elements.push({id:row.destination.id+"-fuel",type:"route",routeStyle:row.destination.fuel,
+          label:"Fuel station",xX:routeX+row.fuelOffset,yX:rowY+(row.contentHeightX-row.fuelSide)/2,
+          widthX:row.fuelSide,heightX:row.fuelSide,raisedDepthX});
         if(row.crescentSide)elements.push({id:row.destination.id+"-crescent",type:"route",routeStyle:row.destination.crescent,
           label:"Crescent",xX:routeX+row.crescentOffset,yX:rowY+(row.contentHeightX-row.crescentSide)/2,
           widthX:row.crescentSide,heightX:row.crescentSide,raisedDepthX});
