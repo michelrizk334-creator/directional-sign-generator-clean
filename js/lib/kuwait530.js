@@ -122,8 +122,26 @@ const receiver=[[107,16.5],[114,18],[116,19],[117,21],[109.5,57],[108.5,59],[106
 const reflectHandset=points=>points.slice().reverse().map(([x,y])=>[x,189-y]);
 const phoneShapes=[[[...upperGrip,...reflectHandset(upperGrip).slice(0,-1)]],[receiver],[reflectHandset(receiver)]];
 const phoneInk=style=>style==="540-blue"||style==="540-green"?marker513A.inks[style.replace("540","513A")]:null;
-export const symbolInk=style=>phoneInk(style)||campingInk(style)||picnicInk(style)||hospitalInk(style)||refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
-const symbolShapes=e=>phoneInk(e.routeStyle)?phoneShapes:campingInk(e.routeStyle)?campingShapes:picnicInk(e.routeStyle)?picnicShapes:hospitalInk(e.routeStyle)?[[hospitalH]]:refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
+// 541: leave white shoulder and lap belt channels through the silhouette.
+// The projecting ends are separate profiles, avoiding overlapping CAD solids.
+const beltHead=Array.from({length:49},(_,i)=>{
+  const a=(126+288*i/48)*Math.PI/180;
+  return [92+14.6*Math.cos(a),33.5+14.6*Math.sin(a)];
+});
+const seatbeltShapes=[
+  [[...beltHead,[97.5,49],[97.5,58.5],[106,63],[60.5,116.5],[58,108],
+    [64.5,78],[66,73],[69,69],[73,66],[87,58.5],[87,49]]],
+  [[[110,66],[115,69],[118,73],[120,78],[127,108],[123.5,120],
+    [113,117.5],[102,116],[91,115],[80,115],[70,116],[66,117]]],
+  [[[62,121.5],[72,119],[82,118],[92,118],[102,119],[113,120.5],[122.5,123],
+    [108,173],[95.5,173],[104,135],[80,135],[88.5,173],[76,173]]],
+  [[[108,62.5],[124,44],[126,45.5],[110,64]]],
+  [[[46,136],[59,120.5],[60,123],[47.5,138]]],
+  [[[125,120.5],[139.5,126.5],[139,129],[124.5,123]]]
+];
+const seatbeltInk=style=>style==="541-blue"||style==="541-green"?marker513A.inks[style.replace("541","513A")]:null;
+export const symbolInk=style=>seatbeltInk(style)||phoneInk(style)||campingInk(style)||picnicInk(style)||hospitalInk(style)||refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
+const symbolShapes=e=>seatbeltInk(e.routeStyle)?seatbeltShapes:phoneInk(e.routeStyle)?phoneShapes:campingInk(e.routeStyle)?campingShapes:picnicInk(e.routeStyle)?picnicShapes:hospitalInk(e.routeStyle)?[[hospitalH]]:refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
 const arcRadius=span=>(span*span+46*46)/(2*span);
 const outer=arcRadius(123),inner=arcRadius(95);
 const crescentPath=`M154 46 A${outer} ${outer} 0 1 0 154 138 A${inner} ${inner} 0 1 1 154 46Z`;
