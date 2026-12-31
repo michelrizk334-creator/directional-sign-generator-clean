@@ -1,3 +1,4 @@
+import { travelFields } from "./travelServices.js";
 import { serviceStyles } from "./serviceSymbols.js";
 import { cardinals } from "../lib/kuwaitCardinals.js";
 import { defaultSettings } from "../data/sampleSign.js";
@@ -36,7 +37,7 @@ export function normalizeProject(data) {
     throw new Error("Choose an editable sign project JSON file, not a CAD layout export.");
   }
   if (data.version !== PROJECT_VERSION) throw new Error("This project format version is not supported by this editor.");
-  if (!record(data.settings) || !Array.isArray(data.destinations) || !data.destinations.length) {
+  if (!record(data.settings) || !Array.isArray(data.destinations) || (!data.destinations.length && data.settings.signType!=="travel")) {
     throw new Error("The project is missing its sign inputs.");
   }
   const s = data.settings;
@@ -54,6 +55,12 @@ export function normalizeProject(data) {
     shapeDepthX: numeric(s.shapeDepthX, s.raisedDepthX ?? defaultSettings.raisedDepthX, 0),
     borderDepthX: numeric(s.borderDepthX, s.raisedDepthX ?? defaultSettings.raisedDepthX, 0)
   };
+  if(s.signType==="travel"){
+    if(data.destinations.length)throw Error("Unexpected destinations in Travel Services.");
+    return {format:PROJECT_FORMAT,version:PROJECT_VERSION,name:string(data.name,"Travel Services").trim()||"Travel Services",
+      settings:{...settings,...travelFields(s)},destinations:[]};
+  }
+  choice(s.signType,["directional"],"directional");
   const used = new Set();
   const destinations = data.destinations.map((d, index) => {
     if (!record(d)) throw new Error("Invalid destination in project file.");

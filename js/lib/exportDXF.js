@@ -70,7 +70,7 @@ export function exportDXF(layout) {
   const color=getSignColor(layout.signColor);
   const face=SIGN_COLORS[color].face;
   if(!(x>0&&width>0&&height>0))throw new Error("Invalid sign dimensions");
-  const radius=S.cornerRadiusX*x,rim=S.outerRimX*x,border=S.borderWidthX*x;
+  const radius=(layout.cornerRadiusX??S.cornerRadiusX)*x,rim=(layout.outerRimX??S.outerRimX)*x,border=(layout.borderWidthX??S.borderWidthX)*x;
   const rectAt=inset=>roundedRectangle(inset,inset,width-2*inset,height-2*inset,Math.max(0,radius-rim-inset));
   // Nominal panel and white border at (0,0). The extra colored ring sits
   // outside the nominal K.x extents on a separate optional CAD layer.

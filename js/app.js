@@ -1,3 +1,4 @@
+import { newTravel, travelLayout } from "./lib/travelServices.js";
 import { defaultSettings, sampleDestinations } from "./data/sampleSign.js";
 import { getHighwayCode } from "./data/highwayCodes.js";
 import { generate3DSign } from "./lib/generate3DSign.js";
@@ -13,10 +14,20 @@ import { createProject, projectFilename } from "./lib/signProject.js";
 import { createCivil3DPackage, createCivil3DModelPackage, downloadPackage } from "./lib/civil3dPackage.js";
 
 const embeddedProject = readEmbeddedProject();
-const state = {
+let state = {
   settings: { ...(embeddedProject?.settings ?? defaultSettings) },
   destinations: (embeddedProject?.destinations ?? sampleDestinations).map((destination) => ({ arrowIncreaseFactor:1, ...destination }))
 };
+const drafts=new Map();
+const kind=s=>s.signType==="travel"?"travel":"directional";
+function activate(type){
+  if(type===kind(state.settings))return;
+  drafts.set(kind(state.settings),state);
+  state=drafts.get(type)??(type==="travel"?newTravel(defaultSettings):{
+    settings:{...defaultSettings},destinations:sampleDestinations.map(d=>({...d,arrowIncreaseFactor:1}))});
+  const status=document.getElementById("civil3d-export-status");
+  if(status)status.textContent="";
+}
 let projects;
 
 const roots = {
@@ -44,7 +55,7 @@ function newDestination() {
 }
 
 function getGeneratedData() {
-  const layout = getHighwayCode(state.settings.highwayCode).generateLayout(state.destinations, state.settings);
+  const layout = state.settings.signType==="travel"?travelLayout(state.settings):getHighwayCode(state.settings.highwayCode).generateLayout(state.destinations, state.settings);
   const model = generate3DSign(layout);
   return { layout, model };
 }
@@ -53,8 +64,14 @@ function getGeneratedData() {
 // Ordinary edits update the output without replacing the active input or caret.
 function renderInputPanel() {
   renderInputs(roots.inputPanel, state, {
-    updateSettings: (patch) => {
+    switchType: type=>{
+      projects?.switchType(type);
+      activate(type);
+      render();
+    },
+    updateSettings: (patch,rebuild=false) => {
       state.settings = { ...state.settings, ...patch };
+      if(rebuild)renderInputPanel();
       projects?.markChanged();
       renderPreviews();
     },
@@ -109,10 +126,10 @@ document.getElementById("export-civil3d")?.addEventListener("click", () => {
   try {
     const { layout } = getGeneratedData();
     const project = createProject(document.getElementById("project-name")?.value || "Directional sign", state.settings, state.destinations);
-    const fonts = getLocalFontFiles();
+    const fonts = layout.signType==="travel"?[]:getLocalFontFiles();
     // Explicit export includes only local, user-supplied font files.
-    if (fonts.length < 2) throw new Error("Load SANSSB__.TTF and sarb.shx using Load local CAD fonts before exporting the Civil 3D package.");
-    if (!window.confirm("Include your locally loaded font files in this ZIP for licensed use on your CAD workstation? The files are not uploaded to the website.")) return;
+    if (layout.signType!=="travel" && fonts.length < 2) throw new Error("Load SANSSB__.TTF and sarb.shx using Load local CAD fonts before exporting the Civil 3D package.");
+    if (layout.signType!=="travel" && !window.confirm("Include your locally loaded font files in this ZIP for licensed use on your CAD workstation? The files are not uploaded to the website.")) return;
     downloadPackage(projectFilename(project.name + "-civil3d", "zip"), createCivil3DPackage(layout, project, fonts));
     status.textContent = "Package downloaded. Open Civil 3D, NETLOAD the matching DLL, and run IMPORTSIGN.";
   } catch (error) {
@@ -135,13 +152,13 @@ projects = initProjectManager(document.getElementById("project-panel"), {
   offline: !!embeddedProject,
   getState: () => state,
   replaceState: (project) => {
+    activate(kind(project.settings));
     state.settings = {...project.settings};
     state.destinations = project.destinations.map(destination => ({...destination}));
     render();
   },
   newSign: () => {
-    state.settings = {...defaultSettings};
-    state.destinations = [newDestination()];
+    state=state.settings.signType==="travel"?newTravel(defaultSettings):{settings:{...defaultSettings},destinations:[newDestination()]};
     render();
   }
 });

@@ -105,7 +105,7 @@ function arrowElement(element){
 }
 export function renderSign2D(root,layout){
   const elements=layout.elements.map(e=>e.type==="text"?legend(e):e.type==="route"?routeElement(e):e.type==="arrow"?arrowElement(e):"").join("");
-  const b=S.borderWidthX,r=S.cornerRadiusX,rim=S.outerRimX;
+  const b=layout.borderWidthX??S.borderWidthX,r=layout.cornerRadiusX??S.cornerRadiusX,rim=layout.outerRimX??S.outerRimX;
   const inset=b/2;
   const visualWidth=layout.widthX+2*rim,visualHeight=layout.heightX+2*rim;
   const face=SIGN_COLORS[getSignColor(layout.signColor)].face;

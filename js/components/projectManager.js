@@ -13,6 +13,23 @@ export function initProjectManager(root, {getState, replaceState, newSign, initi
   const fileInput = $("project-file"), standaloneButton = $("export-standalone");
   const saveButton = $("save-sign"), downloadButton = $("download-project");
   let currentId = null, dirty = false;
+  const cached=new Map();
+  const typeOf=s=>s?.signType==="travel"?"travel":"directional";
+  let active=typeOf(getState()?.settings);
+  function switchType(type){
+    if(type===active)return;
+    cached.set(active,{currentId,dirty,name:name.value,selection:select.value,message:status.textContent,error:status.dataset.error});
+    const target=cached.get(type);
+    cached.delete(type);
+    active=type;
+    currentId=target?.currentId??null;
+    dirty=target?.dirty??false;
+    name.value=target?.name??(type==="travel"?"Travel Services":"Untitled sign");
+    select.value=target?.selection??"";
+    $("load-saved-sign").disabled=!select.value;
+    $("delete-saved-sign").disabled=!select.value;
+    message(target?.message??"",target?.error==="true");
+  }
   name.value = initialName || "Untitled sign";
 
   function message(text, error = false) {
@@ -42,7 +59,7 @@ export function initProjectManager(root, {getState, replaceState, newSign, initi
     for (const entry of entries.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))) {
       const option = document.createElement("option");
       option.value = entry.id;
-      option.textContent = entry.project.name + (entry.updatedAt ? " · " + new Date(entry.updatedAt).toLocaleString() : "");
+      option.textContent = (entry.project.settings.signType==="travel"?"Travel Services · ":"")+entry.project.name + (entry.updatedAt ? " · " + new Date(entry.updatedAt).toLocaleString() : "");
       select.append(option);
     }
     select.value = entries.some(e => e.id === selection) ? selection : "";
@@ -75,7 +92,10 @@ export function initProjectManager(root, {getState, replaceState, newSign, initi
     message("Saved on this device: " + project.name);
   }
   function load(project, id = null) {
-    if (!mayReplace()) return;
+    const type=typeOf(project.settings);
+    if(type===active){if(!mayReplace())return;}
+    else if(cached.get(type)?.dirty&&!window.confirm("Replace unsaved changes in the other sign of this type?"))return;
+    switchType(type);
     replaceState(project);
     currentId = id;
     name.value = project.name;
@@ -136,6 +156,9 @@ export function initProjectManager(root, {getState, replaceState, newSign, initi
     const entry = readLibrary(window.localStorage).find(entry => entry.id === select.value);
     if (!entry || !window.confirm("Delete the saved copy of " + entry.project.name + "?")) return;
     removeLibraryProject(window.localStorage, entry.id);
+    for(const draft of cached.values())if(draft.currentId===entry.id){
+      draft.currentId=null;draft.dirty=true;draft.selection="";draft.message="Saved copy deleted. Unsaved changes";
+    }
     if (currentId === entry.id) {
       currentId = null;
       dirty = true;
@@ -157,11 +180,11 @@ export function initProjectManager(root, {getState, replaceState, newSign, initi
     finally { standaloneButton.disabled = false; }
   });
   window.addEventListener("beforeunload", event => {
-    if (dirty) { event.preventDefault(); event.returnValue = ""; }
+    if (dirty||[...cached.values()].some(d=>d.dirty)) { event.preventDefault(); event.returnValue = ""; }
   });
   if (!offline) window.addEventListener("storage", event => {
     // Other tabs may change the library; the open sign is never replaced.
     if (event.key === "directional-sign-generator:projects:v1") run(refreshLibrary);
   });
-  return {markChanged};
+  return {markChanged,switchType};
 }

@@ -26,11 +26,11 @@ test("one selector, add a second, change colour, remove, and clear",()=>{
   const d={...sampleDestinations[0]};
   renderInputs(root,{settings:defaultSettings,destinations:[d]},{updateDestination(i,k,v){d[k]=v;}});
   assert.equal(root.innerHTML.match(/data-service="code"/g).length,1);
-  assert.equal(root.innerHTML.match(/<option value="5(?:19|3[0-9]|4[01])"/g).length,13);
+  assert.equal(root.innerHTML.match(/<option value="5(?:19|3[0-9]|4[01])"/g).length,1);
   const change=(row,service,value)=>panel.change({target:{dataset:{row,service},value}});
   const click=i=>panel.click({target:{hasAttribute:k=>k===(i===undefined?"data-add-service":"data-remove-service"),dataset:{removeService:i}}});
-  change(0,"code","538");change(0,"color","green");click();change(1,"code","519");
-  assert.deepEqual(d.services,["538-green","519-blue"]);
+  change(0,"code","519");change(0,"color","green");click();change(1,"code","519");
+  assert.deepEqual(d.services,["519-green","519-blue"]);
   click(0);assert.deepEqual(d.services,["519-blue"]);
   change(0,"code","");assert.deepEqual(d.services,[]);
 });

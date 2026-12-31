@@ -1,4 +1,6 @@
-import { services, serviceStyles } from "../lib/serviceSymbols.js";
+import { typeSelector, renderTravel } from "./travelInputs.js";
+import { services } from "../data/serviceCatalog.js";
+import { serviceStyles } from "../lib/serviceSymbols.js";
 import { cardinals } from "../lib/kuwaitCardinals.js";
 import { SIGN_SPACING_RULES_X } from "../data/letteringRules.js";
 import { HIGHWAY_CODES, getHighwayCode } from "../data/highwayCodes.js";
@@ -10,7 +12,7 @@ function serviceRows(rows){
       <label style="flex:2 1 165px;min-width:0">Service Symbols
         <select data-service="code" data-row="${i}">
           <option value="">None</option>
-          ${services.map(s=>`<option value="${s.code}" ${code===s.code?"selected":""}>${s.code} – ${s.name}</option>`).join("")}
+          ${services.filter(s=>s.code==="519"||s.code===code).map(s=>`<option value="${s.code}" ${code===s.code?"selected":""}>${s.code} – ${s.name}</option>`).join("")}
         </select>
       </label>
       <label style="flex:1 1 110px;min-width:0">Symbol Colour
@@ -42,7 +44,7 @@ function bindServices(panel,d,handlers){
     if(service!=="code"&&service!=="color")return;
     rows[row][service]=target.value;
     save();
-    if(service==="code"&&rows.length===1)redraw(0);
+    if(service==="code")redraw(0);
   });
   panel.addEventListener("click",({target})=>{
     if(target.hasAttribute("data-add-service")){
@@ -148,6 +150,7 @@ function escapeAttribute(value) {
 }
 
 export function renderInputs(root, state, handlers) {
+  if(state.settings.signType==="travel")return renderTravel(root,state,handlers);
   const code = getHighwayCode(state.settings.highwayCode);
   root.innerHTML = `
     <div class="panel-heading">
@@ -163,6 +166,7 @@ export function renderInputs(root, state, handlers) {
           ${HIGHWAY_CODES.map(c => `<option value="${c.id}"${c.id === code.id ? " selected" : ""}>${c.label}</option>`).join("")}
         </select>
       </label>
+      ${typeSelector(false)}
       <label>
         x height (mm)
         <input id="x-height" type="number" min="1" value="${state.settings.xHeightMM}" />
@@ -212,6 +216,7 @@ export function renderInputs(root, state, handlers) {
     <button class="primary-button" id="add-destination" type="button">Add destination</button>
   `;
 
+  root.querySelector("#sign-type")?.addEventListener("change",e=>handlers.switchType(e.target.value));
   root.querySelector("#highway-code").addEventListener("change", (event) => {
     handlers.updateSettings({ highwayCode: getHighwayCode(event.target.value).id });
   });

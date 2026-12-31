@@ -153,7 +153,7 @@ export function buildSolidProfiles(layout,fonts=[],canvasFactory=(w,h)=>{const c
   if(![x,w,h,board,letters,shapes,borderDepth].every(Number.isFinite)||Math.min(x,w,h,board)<=0||Math.min(letters,shapes,borderDepth)<0)throw Error("3D export needs a positive panel thickness and nonnegative raised depths.");
   const face=SIGN_COLORS[getSignColor(layout.signColor)].face.slice(1).toUpperCase(),white="FFFFFF",profiles=[];
   const add=(layer,color,z,depth,loops)=>profiles.push({layer,color,z,depth,loops});
-  const radius=S.cornerRadiusX*x,rim=S.outerRimX*x,border=S.borderWidthX*x;
+  const radius=(layout.cornerRadiusX??S.cornerRadiusX)*x,rim=(layout.outerRimX??S.outerRimX)*x,border=(layout.borderWidthX??S.borderWidthX)*x;
   const rect=inset=>roundedRectangle(inset,inset,w-2*inset,h-2*inset,Math.max(0,radius-rim-inset));
   const nominal=rect(0);
   add("SIGN_PANEL",face,0,board,[nominal]);
