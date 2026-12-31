@@ -1,5 +1,6 @@
 // 3D recipe: geometry is generated from the same x-based layout and locally
 // selected font glyphs as the preview. No font is needed in the receiving DWG.
+import { ink513A, lines513A, plate513A } from "./kuwait513A.js";
 import { shieldCAD, shieldLines } from "./kuwait512.js";
 import { arrowPolyline, roundedRectangle } from "./cadGeometry.js";
 import { spacingRules as S } from "./spacingRules.js";
@@ -164,13 +165,13 @@ export function buildSolidProfiles(layout,fonts=[],canvasFactory=(w,h)=>{const c
     }
     return loaded[language];
   }
-  function legend(e,layer){
+  function legend(e,layer,color=white,z=board){
     const arabic=e.language==="arabic",baseline=layout.heightX-e.yX-e.baselineX;
     let cursor=arabic?e.xX+e.widthX:e.xX;
     for(const word of e.words||[{label:e.label,widthX:e.widthX}]){
       if(!(word.widthX>0))continue;
       const left=arabic?cursor-word.widthX:cursor;
-      for(const loops of wordProfiles(e,word,font(e.language),left,baseline,x,canvasFactory))add(layer,white,board,letters,loops);
+      for(const loops of wordProfiles(e,word,font(e.language),left,baseline,x,canvasFactory))add(layer,color,z,letters,loops);
       cursor+=(arabic?-1:1)*(word.widthX+S.wordSpacingX);
     }
   }
@@ -178,6 +179,12 @@ export function buildSolidProfiles(layout,fonts=[],canvasFactory=(w,h)=>{const c
     if(e.type==="arrow")add("SIGN_ARROW",white,board,shapes,[arrowPolyline(e,layout)]);
     else if(e.type==="text")legend(e,e.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
     else if(e.type==="route"){
+      const ink=ink513A(e.routeStyle);
+      if(ink){
+        add("SIGN_ROUTE",white,board,shapes,[plate513A(e,layout)]);
+        for(const line of lines513A(e))legend(line,"SIGN_ROUTE_TEXT",ink.slice(1),board+shapes);
+        continue;
+      }
       if(e.routeStyle==="512"){
         add("SIGN_ROUTE",white,board,shapes,shieldCAD(e,layout));
         for(const line of shieldLines(e))legend(line,"SIGN_ROUTE_TEXT");

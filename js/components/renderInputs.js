@@ -28,11 +28,13 @@ function destinationCard(destination, index, arrows) {
           <select data-field="routeStyle" data-index="${index}">
             <option value="standard">Standard rectangle</option>
             <option value="512" ${destination.routeStyle === "512" ? "selected" : ""}>512 – Kuwait route shield</option>
+            <option value="513A-blue" ${destination.routeStyle === "513A-blue" ? "selected" : ""}>513A – Blue on white</option>
+            <option value="513A-green" ${destination.routeStyle === "513A-green" ? "selected" : ""}>513A – Green on white</option>
           </select>
         </label>
         <label>
           Route number and letters
-          <input data-field="routeNumber" data-index="${index}" value="${escapeAttribute(destination.routeNumber)}" placeholder="Optional, e.g. A12 or 80 L" />
+          <input data-field="routeNumber" data-index="${index}" value="${escapeAttribute(destination.routeNumber)}" placeholder="Optional, e.g. 40 or A12" />
         </label>
         <label>
           Text position

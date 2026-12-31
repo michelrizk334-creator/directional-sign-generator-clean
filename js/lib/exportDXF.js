@@ -1,3 +1,4 @@
+import { ink513A, lines513A, plate513A } from "./kuwait513A.js";
 import { shieldCAD, shieldLines } from "./kuwait512.js";
 import { DXF_PREFIX, DXF_SUFFIX, MODEL_SPACE_HANDLE } from "../data/dxfTemplate.js";
 import { SIGN_COLORS, getSignColor } from "../data/signColors.js";
@@ -17,9 +18,10 @@ export function exportDXF(layout) {
   const parts=[];
   let nextHandle=0x1000;
   const add=(...pairs)=>parts.push(...pairs.map(String));
+  let trueColor=null;
   const entity=(type,layer,subclass)=>{
     add(0,type,5,(nextHandle++).toString(16).toUpperCase(),330,MODEL_SPACE_HANDLE,
-      100,"AcDbEntity",8,layer,100,subclass);
+      100,"AcDbEntity",8,layer,...(trueColor===null?[]:[420,trueColor]),100,subclass);
   };
   const polyline=(vertices,layer)=>{
     entity("LWPOLYLINE",layer,"AcDbPolyline");
@@ -124,6 +126,15 @@ export function exportDXF(layout) {
     }else if(element.type==="text"){
       legend(element,element.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
     }else if(element.type==="route"){
+      const ink=ink513A(element.routeStyle);
+      if(ink){
+        trueColor=0xffffff;
+        filled([plate513A(element,layout)],"SIGN_ROUTE");
+        trueColor=parseInt(ink.slice(1),16);
+        for(const line of lines513A(element))legend(line,"SIGN_ROUTE");
+        trueColor=null;
+        continue;
+      }
       if(element.routeStyle==="512"){
         filled(shieldCAD(element,layout),"SIGN_ROUTE");
         for(const line of shieldLines(element))legend(line,"SIGN_ROUTE");
