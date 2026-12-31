@@ -105,8 +105,14 @@ const picnicShapes=[[picnicOutline,[[59.5,143],[64.5,143],[71.5,154.5],[53,154.5
   [[51.5,157],[73,157],[79,168],[45,168]]]];
 export const picnicStyles=["538-blue","538-green"];
 export const picnicInk=style=>picnicStyles.includes(style)?marker513A.inks[style.replace("538","513A")]:null;
-export const symbolInk=style=>picnicInk(style)||hospitalInk(style)||refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
-const symbolShapes=e=>picnicInk(e.routeStyle)?picnicShapes:hospitalInk(e.routeStyle)?[[hospitalH]]:refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
+// 539 tent and triangular opening traced in the shared 184-unit frame.
+const campingShapes=[[
+  [[18.5,139],[18.5,129.5],[34,129.5],[92,37],[150,129.5],[165.5,129.5],[165.5,139]],
+  [[68,129.5],[92,91.5],[116,129.5]]
+]];
+const campingInk=style=>style==="539-blue"||style==="539-green"?marker513A.inks[style.replace("539","513A")]:null;
+export const symbolInk=style=>campingInk(style)||picnicInk(style)||hospitalInk(style)||refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
+const symbolShapes=e=>campingInk(e.routeStyle)?campingShapes:picnicInk(e.routeStyle)?picnicShapes:hospitalInk(e.routeStyle)?[[hospitalH]]:refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
 const arcRadius=span=>(span*span+46*46)/(2*span);
 const outer=arcRadius(123),inner=arcRadius(95);
 const crescentPath=`M154 46 A${outer} ${outer} 0 1 0 154 138 A${inner} ${inner} 0 1 1 154 46Z`;

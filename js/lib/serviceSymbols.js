@@ -6,7 +6,7 @@ export const services=[
   ["519","airport","Airport"],["530","mosque","Mosque"],["531","crescent","Crescent"],
   ["532","fuel","Fuel station"],["533","repair","Repair service"],["534","lodging","Lodging"],
   ["535","restaurant","Restaurant"],["536","refreshments","Refreshments"],
-  ["537","hospital","Hospital"],["538","picnic","Picnic area"]
+  ["537","hospital","Hospital"],["538","picnic","Picnic area"],["539","camping","Camping"]
 ].map(([code,field,name])=>({code,field,name}));
 
 export function serviceStyles(d){
