@@ -77,8 +77,13 @@ const cup=[...cupSide,[146,132],[129,145],[54,145],[36.5,132],
   ...cupSide.slice().reverse().map(([x,y])=>[183-x,y])];
 export const refreshmentsStyles=["536-blue","536-green"];
 export const refreshmentsInk=style=>refreshmentsStyles.includes(style)?marker513A.inks[style.replace("536","513A")]:null;
-export const symbolInk=style=>refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
-const symbolShapes=e=>refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
+// 537 H inferred from the grid: 400 by 500 mm, 100 mm strokes.
+const hospitalH=[[1,.5],[2,.5],[2,2.5],[4,2.5],[4,.5],[5,.5],
+  [5,5.5],[4,5.5],[4,3.5],[2,3.5],[2,5.5],[1,5.5]].map(([u,v])=>[184*u/6,184*v/6]);
+export const hospitalStyles=["537-blue","537-green"];
+export const hospitalInk=style=>hospitalStyles.includes(style)?marker513A.inks[style.replace("537","513A")]:null;
+export const symbolInk=style=>hospitalInk(style)||refreshmentsInk(style)||restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
+const symbolShapes=e=>hospitalInk(e.routeStyle)?[[hospitalH]]:refreshmentsInk(e.routeStyle)?[[cup]]:restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
 const arcRadius=span=>(span*span+46*46)/(2*span);
 const outer=arcRadius(123),inner=arcRadius(95);
 const crescentPath=`M154 46 A${outer} ${outer} 0 1 0 154 138 A${inner} ${inner} 0 1 1 154 46Z`;

@@ -1,4 +1,4 @@
-import { refreshmentsInk, restaurantInk, lodgingInk, repairInk, fuelInk, crescentInk, mosqueMM, mosqueInk } from "../lib/kuwait530.js";
+import { hospitalInk, refreshmentsInk, restaurantInk, lodgingInk, repairInk, fuelInk, crescentInk, mosqueMM, mosqueInk } from "../lib/kuwait530.js";
 import { airport, airportInk } from "../lib/kuwait519.js";
 import { cardinalFor, plate } from "../lib/kuwaitCardinals.js";
 import { marker513A, ink513A, is513B, is514 } from "./kuwait513A.js";
@@ -79,10 +79,13 @@ export function generateSignLayout(destinations,settings){
     const withRestaurant=restaurantSide?restaurantOffset+restaurantSide:withLodging;
     const refreshmentsSide=refreshmentsInk(destination.refreshments)?mosqueMM/xHeightMM:0;
     const refreshmentsOffset=withRestaurant+(withRestaurant?plate.gap:0);
-    const routeWidthX=refreshmentsSide?refreshmentsOffset+refreshmentsSide:withRestaurant;
-    return {refreshmentsSide,refreshmentsOffset,restaurantSide,restaurantOffset,lodgingSide,lodgingOffset,repairSide,repairOffset,fuelSide,fuelOffset,crescentSide,crescentOffset,mosqueSide,mosqueOffset,hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
+    const withRefreshments=refreshmentsSide?refreshmentsOffset+refreshmentsSide:withRestaurant;
+    const hospitalSide=hospitalInk(destination.hospital)?mosqueMM/xHeightMM:0;
+    const hospitalOffset=withRefreshments+(withRefreshments?plate.gap:0);
+    const routeWidthX=hospitalSide?hospitalOffset+hospitalSide:withRefreshments;
+    return {hospitalSide,hospitalOffset,refreshmentsSide,refreshmentsOffset,restaurantSide,restaurantOffset,lodgingSide,lodgingOffset,repairSide,repairOffset,fuelSide,fuelOffset,crescentSide,crescentOffset,mosqueSide,mosqueOffset,hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
       textSide:destination.textSide==="left"?"left":"right",
-      contentHeightX:Math.max(textHeightX,routeHeightX,refreshmentsSide,restaurantSide,lodgingSide,repairSide,fuelSide,crescentSide,mosqueSide,hasAirport?airport.side:0,cardinal?plate.height:0)};
+      contentHeightX:Math.max(textHeightX,routeHeightX,hospitalSide,refreshmentsSide,restaurantSide,lodgingSide,repairSide,fuelSide,crescentSide,mosqueSide,hasAirport?airport.side:0,cardinal?plate.height:0)};
   }).filter(row=>row.arrow||row.legends.length||row.routeWidthX);
 
   // A visible arrow begins a group; following arrowless destinations on
@@ -214,6 +217,9 @@ export function generateSignLayout(destinations,settings){
         // Preserve route placement beyond an arrow; with no shared arrow,
         // put a route after its city using the normal text-to-numeral gap.
         const routeX=hasText?(size?arrowX+size.widthX+S.textToArrowSpacingX:textX+row.textWidthX+S.textToNumeralSpacingX):textX;
+        if(row.hospitalSide)elements.push({id:row.destination.id+"-hospital",type:"route",routeStyle:row.destination.hospital,
+          label:"Hospital",xX:routeX+row.hospitalOffset,yX:rowY+(row.contentHeightX-row.hospitalSide)/2,
+          widthX:row.hospitalSide,heightX:row.hospitalSide,raisedDepthX});
         if(row.refreshmentsSide)elements.push({id:row.destination.id+"-refreshments",type:"route",routeStyle:row.destination.refreshments,
           label:"Refreshments",xX:routeX+row.refreshmentsOffset,yX:rowY+(row.contentHeightX-row.refreshmentsSide)/2,
           widthX:row.refreshmentsSide,heightX:row.refreshmentsSide,raisedDepthX});
