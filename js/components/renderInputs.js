@@ -25,6 +25,14 @@ function destinationCard(destination, index, arrows) {
           <input data-field="english" data-index="${index}" value="${escapeAttribute(destination.english)}" placeholder="Example: Kuwait City" />
         </label>
         <label>
+          Crescent symbol
+          <select data-field="crescent" data-index="${index}">
+            <option value="none">None</option>
+            <option value="531-blue" ${destination.crescent==="531-blue"?"selected":""}>531 – Blue on white</option>
+            <option value="531-green" ${destination.crescent==="531-green"?"selected":""}>531 – Green on white</option>
+          </select>
+        </label>
+        <label>
           Mosque symbol
           <select data-field="mosque" data-index="${index}">
             <option value="none">None</option>
@@ -241,7 +249,7 @@ export function renderInputs(root, state, handlers) {
           target.value=state.destinations[index].arrowIncreaseFactor??1;
         }
       });
-    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle" || input.dataset.field === "cardinal" || input.dataset.field === "airport" || input.dataset.field === "mosque") {
+    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle" || input.dataset.field === "cardinal" || input.dataset.field === "airport" || input.dataset.field === "mosque" || input.dataset.field === "crescent") {
       input.addEventListener("change", update);
     } else {
       input.addEventListener("input", update);

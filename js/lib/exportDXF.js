@@ -1,4 +1,4 @@
-import { mosqueInk, mosqueCAD } from "../lib/kuwait530.js";
+import { symbolInk, symbolCAD } from "../lib/kuwait530.js";
 import { airportInk, airportCAD } from "../lib/kuwait519.js";
 import { cardinalFor, cardinalLines, cardinalCAD } from "../lib/kuwaitCardinals.js";
 import { ink513A, lines513A, plate513A, is514, ringCAD514 } from "./kuwait513A.js";
@@ -129,12 +129,12 @@ export function exportDXF(layout) {
     }else if(element.type==="text"){
       legend(element,element.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
     }else if(element.type==="route"){
-      const mosqueColor=mosqueInk(element.routeStyle);
-      if(mosqueColor){
-        const {face,details}=mosqueCAD(element,layout);
+      const symbolColor=symbolInk(element.routeStyle);
+      if(symbolColor){
+        const {face,details}=symbolCAD(element,layout);
         trueColor=0xffffff;
         filled([face],"SIGN_ROUTE");
-        trueColor=parseInt(mosqueColor.slice(1),16);
+        trueColor=parseInt(symbolColor.slice(1),16);
         for(const loops of details)filled(loops,"SIGN_ROUTE");
         trueColor=null;
         continue;

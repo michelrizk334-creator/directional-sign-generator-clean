@@ -1,4 +1,4 @@
-import { mosqueInk, mosqueSVG } from "../lib/kuwait530.js";
+import { symbolInk, symbolSVG } from "../lib/kuwait530.js";
 import { airport, airportInk, aircraft } from "../lib/kuwait519.js";
 import { cardinalFor, cardinalLines, plate as compass } from "../lib/kuwaitCardinals.js";
 import { marker513A, ink513A, lines513A, is514, ring514 } from "../lib/kuwait513A.js";
@@ -77,8 +77,8 @@ function legend(element){
   }).join("");
 }
 function routeElement(element){
-  const mosqueColor=mosqueInk(element.routeStyle);
-  if(mosqueColor)return mosqueSVG(element,mosqueColor);
+  const symbolColor=symbolInk(element.routeStyle);
+  if(symbolColor)return symbolSVG(element,symbolColor);
   const planeColor=airportInk(element.routeStyle);
   if(planeColor)return `<g data-route="519" transform="translate(${element.xX} ${element.yX})"><rect width="${airport.side}" height="${airport.side}" rx="${airport.radius}" fill="white"/><polygon points="${aircraft.map(p=>p.join(",")).join(" ")}" fill="${planeColor}"/></g>`;
   const c=cardinalFor(element.routeStyle);
