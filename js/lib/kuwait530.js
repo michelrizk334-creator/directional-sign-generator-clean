@@ -56,8 +56,20 @@ const cover=[70,137].flatMap((center,j)=>Array.from({length:17},(_,i)=>{
 const lodgingShapes=[[bed],[head],[cover]];
 export const lodgingStyles=["534-blue","534-green"];
 export const lodgingInk=style=>lodgingStyles.includes(style)?marker513A.inks[style.replace("534","513A")]:null;
-export const symbolInk=style=>lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
-const symbolShapes=e=>lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
+// 535 restaurant. The utensils are openings in the coloured disc.
+const disc=Array.from({length:160},(_,i)=>[92+77*Math.cos(i*Math.PI/80),92+77*Math.sin(i*Math.PI/80)]);
+const handleEnd=x=>Array.from({length:17},(_,i)=>[x+4*Math.cos(i*Math.PI/16),159+4*Math.sin(i*Math.PI/16)]);
+const knife=[[87,25],...handleEnd(83),[79,91],[78.7,87],[78,84],[76.5,81],[74,78],[73,75],[72.5,72],
+  [72.5,32],[73,29.5],[74,28],[76,26.5],[79,25.5],[83,25]];
+const fork=[[94,54],[99,25],[100,25],[99.5,56],[102,56],[103.5,25],[104.5,25],
+  [105,56],[107,56],[107.5,25],[108.5,25],[110,56],[112.5,56],[112,25],[113,25],
+  [118,54],[118,58],[117.5,62],[116,65],[114,68],[110,71],...handleEnd(106),
+  [102,71],[98,68],[96,65],[94.5,62],[94,58]];
+const restaurantShapes=[[disc,knife,fork]];
+export const restaurantStyles=["535-blue","535-green"];
+export const restaurantInk=style=>restaurantStyles.includes(style)?marker513A.inks[style.replace("535","513A")]:null;
+export const symbolInk=style=>restaurantInk(style)||lodgingInk(style)||repairInk(style)||fuelInk(style)||crescentInk(style)||mosqueInk(style);
+const symbolShapes=e=>restaurantInk(e.routeStyle)?restaurantShapes:lodgingInk(e.routeStyle)?lodgingShapes:repairInk(e.routeStyle)?[[wrench]]:fuelInk(e.routeStyle)?fuelShapes:shapes;
 const arcRadius=span=>(span*span+46*46)/(2*span);
 const outer=arcRadius(123),inner=arcRadius(95);
 const crescentPath=`M154 46 A${outer} ${outer} 0 1 0 154 138 A${inner} ${inner} 0 1 1 154 46Z`;
