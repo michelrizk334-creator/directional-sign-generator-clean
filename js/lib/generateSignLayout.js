@@ -1,5 +1,4 @@
-import { picnicInk, hospitalInk, refreshmentsInk, restaurantInk, lodgingInk, repairInk, fuelInk, crescentInk, mosqueMM, mosqueInk } from "../lib/kuwait530.js";
-import { airport, airportInk } from "../lib/kuwait519.js";
+import { serviceLayout } from "./serviceSymbols.js";
 import { cardinalFor, plate } from "../lib/kuwaitCardinals.js";
 import { marker513A, ink513A, is513B, is514 } from "./kuwait513A.js";
 import { shield512 } from "./kuwait512.js";
@@ -56,39 +55,11 @@ export function generateSignLayout(destinations,settings){
     const routeHeightX=route.label?hasSquarePlate?marker513A.side:(is512?shield512.height/xHeightMM:L.english.tileHeight):0;
     const cardinal=cardinalFor(destination.cardinal);
     const otherWidth=badgeWidth+(cardinal?plate.width+(badgeWidth?plate.gap:0):0);
-    const hasAirport=!!airportInk(destination.airport);
-    const airportOffset=otherWidth+(otherWidth?plate.gap:0);
-    const priorWidth=hasAirport?airportOffset+airport.side:otherWidth;
-    const mosqueSide=mosqueInk(destination.mosque)?mosqueMM/xHeightMM:0;
-    const mosqueOffset=priorWidth+(priorWidth?plate.gap:0);
-    const withMosque=mosqueSide?mosqueOffset+mosqueSide:priorWidth;
-    const crescentSide=crescentInk(destination.crescent)?mosqueMM/xHeightMM:0;
-    const crescentOffset=withMosque+(withMosque?plate.gap:0);
-    const withCrescent=crescentSide?crescentOffset+crescentSide:withMosque;
-    const fuelSide=fuelInk(destination.fuel)?mosqueMM/xHeightMM:0;
-    const fuelOffset=withCrescent+(withCrescent?plate.gap:0);
-    const withFuel=fuelSide?fuelOffset+fuelSide:withCrescent;
-    const repairSide=repairInk(destination.repair)?mosqueMM/xHeightMM:0;
-    const repairOffset=withFuel+(withFuel?plate.gap:0);
-    const withRepair=repairSide?repairOffset+repairSide:withFuel;
-    const lodgingSide=lodgingInk(destination.lodging)?mosqueMM/xHeightMM:0;
-    const lodgingOffset=withRepair+(withRepair?plate.gap:0);
-    const withLodging=lodgingSide?lodgingOffset+lodgingSide:withRepair;
-    const restaurantSide=restaurantInk(destination.restaurant)?mosqueMM/xHeightMM:0;
-    const restaurantOffset=withLodging+(withLodging?plate.gap:0);
-    const withRestaurant=restaurantSide?restaurantOffset+restaurantSide:withLodging;
-    const refreshmentsSide=refreshmentsInk(destination.refreshments)?mosqueMM/xHeightMM:0;
-    const refreshmentsOffset=withRestaurant+(withRestaurant?plate.gap:0);
-    const withRefreshments=refreshmentsSide?refreshmentsOffset+refreshmentsSide:withRestaurant;
-    const hospitalSide=hospitalInk(destination.hospital)?mosqueMM/xHeightMM:0;
-    const hospitalOffset=withRefreshments+(withRefreshments?plate.gap:0);
-    const withHospital=hospitalSide?hospitalOffset+hospitalSide:withRefreshments;
-    const picnicSide=picnicInk(destination.picnic)?mosqueMM/xHeightMM:0;
-    const picnicOffset=withHospital+(withHospital?plate.gap:0);
-    const routeWidthX=picnicSide?picnicOffset+picnicSide:withHospital;
-    return {picnicSide,picnicOffset,hospitalSide,hospitalOffset,refreshmentsSide,refreshmentsOffset,restaurantSide,restaurantOffset,lodgingSide,lodgingOffset,repairSide,repairOffset,fuelSide,fuelOffset,crescentSide,crescentOffset,mosqueSide,mosqueOffset,hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
+    const symbols=serviceLayout(destination,xHeightMM,otherWidth,plate.gap);
+    const routeWidthX=symbols.width;
+    return {symbols,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
       textSide:destination.textSide==="left"?"left":"right",
-      contentHeightX:Math.max(textHeightX,routeHeightX,picnicSide,hospitalSide,refreshmentsSide,restaurantSide,lodgingSide,repairSide,fuelSide,crescentSide,mosqueSide,hasAirport?airport.side:0,cardinal?plate.height:0)};
+      contentHeightX:Math.max(textHeightX,routeHeightX,symbols.height,cardinal?plate.height:0)};
   }).filter(row=>row.arrow||row.legends.length||row.routeWidthX);
 
   // A visible arrow begins a group; following arrowless destinations on
@@ -220,36 +191,11 @@ export function generateSignLayout(destinations,settings){
         // Preserve route placement beyond an arrow; with no shared arrow,
         // put a route after its city using the normal text-to-numeral gap.
         const routeX=hasText?(size?arrowX+size.widthX+S.textToArrowSpacingX:textX+row.textWidthX+S.textToNumeralSpacingX):textX;
-        if(row.picnicSide)elements.push({id:row.destination.id+"-picnic",type:"route",routeStyle:row.destination.picnic,
-          label:"Picnic area",xX:routeX+row.picnicOffset,yX:rowY+(row.contentHeightX-row.picnicSide)/2,
-          widthX:row.picnicSide,heightX:row.picnicSide,raisedDepthX});
-        if(row.hospitalSide)elements.push({id:row.destination.id+"-hospital",type:"route",routeStyle:row.destination.hospital,
-          label:"Hospital",xX:routeX+row.hospitalOffset,yX:rowY+(row.contentHeightX-row.hospitalSide)/2,
-          widthX:row.hospitalSide,heightX:row.hospitalSide,raisedDepthX});
-        if(row.refreshmentsSide)elements.push({id:row.destination.id+"-refreshments",type:"route",routeStyle:row.destination.refreshments,
-          label:"Refreshments",xX:routeX+row.refreshmentsOffset,yX:rowY+(row.contentHeightX-row.refreshmentsSide)/2,
-          widthX:row.refreshmentsSide,heightX:row.refreshmentsSide,raisedDepthX});
-        if(row.restaurantSide)elements.push({id:row.destination.id+"-restaurant",type:"route",routeStyle:row.destination.restaurant,
-          label:"Restaurant",xX:routeX+row.restaurantOffset,yX:rowY+(row.contentHeightX-row.restaurantSide)/2,
-          widthX:row.restaurantSide,heightX:row.restaurantSide,raisedDepthX});
-        if(row.lodgingSide)elements.push({id:row.destination.id+"-lodging",type:"route",routeStyle:row.destination.lodging,
-          label:"Lodging",xX:routeX+row.lodgingOffset,yX:rowY+(row.contentHeightX-row.lodgingSide)/2,
-          widthX:row.lodgingSide,heightX:row.lodgingSide,raisedDepthX});
-        if(row.repairSide)elements.push({id:row.destination.id+"-repair",type:"route",routeStyle:row.destination.repair,
-          label:"Repair service",xX:routeX+row.repairOffset,yX:rowY+(row.contentHeightX-row.repairSide)/2,
-          widthX:row.repairSide,heightX:row.repairSide,raisedDepthX});
-        if(row.fuelSide)elements.push({id:row.destination.id+"-fuel",type:"route",routeStyle:row.destination.fuel,
-          label:"Fuel station",xX:routeX+row.fuelOffset,yX:rowY+(row.contentHeightX-row.fuelSide)/2,
-          widthX:row.fuelSide,heightX:row.fuelSide,raisedDepthX});
-        if(row.crescentSide)elements.push({id:row.destination.id+"-crescent",type:"route",routeStyle:row.destination.crescent,
-          label:"Crescent",xX:routeX+row.crescentOffset,yX:rowY+(row.contentHeightX-row.crescentSide)/2,
-          widthX:row.crescentSide,heightX:row.crescentSide,raisedDepthX});
-        if(row.mosqueSide)elements.push({id:row.destination.id+"-mosque",type:"route",routeStyle:row.destination.mosque,
-          label:"Mosque",xX:routeX+row.mosqueOffset,yX:rowY+(row.contentHeightX-row.mosqueSide)/2,
-          widthX:row.mosqueSide,heightX:row.mosqueSide,raisedDepthX});
-        if(row.hasAirport)elements.push({id:row.destination.id+"-airport",type:"route",routeStyle:row.destination.airport,
-          label:"Airport",xX:routeX+row.airportOffset,yX:rowY+(row.contentHeightX-airport.side)/2,
-          widthX:airport.side,heightX:airport.side,raisedDepthX});
+        for(const item of row.symbols.items){
+          elements.push({id:row.destination.id+"-"+item.key,type:"route",routeStyle:item.style,
+            label:item.name,xX:routeX+item.offset,yX:rowY+(row.contentHeightX-item.side)/2,
+            widthX:item.side,heightX:item.side,raisedDepthX});
+        }
         if(row.cardinal)elements.push({id:row.destination.id+"-cardinal",type:"route",routeStyle:row.cardinal.key,
           label:row.cardinal.en+" "+row.cardinal.ar,xX:routeX+(row.badgeWidth?row.badgeWidth+plate.gap:0),
           yX:rowY+(row.contentHeightX-plate.height)/2,widthX:plate.width,heightX:plate.height,raisedDepthX});

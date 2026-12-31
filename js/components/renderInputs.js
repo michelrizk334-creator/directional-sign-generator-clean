@@ -1,7 +1,64 @@
+import { services, serviceStyles } from "../lib/serviceSymbols.js";
 import { cardinals } from "../lib/kuwaitCardinals.js";
 import { SIGN_SPACING_RULES_X } from "../data/letteringRules.js";
 import { HIGHWAY_CODES, getHighwayCode } from "../data/highwayCodes.js";
 import { arrowPreviewSVG } from "./renderArrowPreview.js";
+
+function serviceRows(rows){
+  return rows.map(({code,color},i)=>`
+    <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <label style="flex:2 1 165px;min-width:0">Service Symbols
+        <select data-service="code" data-row="${i}">
+          <option value="">None</option>
+          ${services.map(s=>`<option value="${s.code}" ${code===s.code?"selected":""}>${s.code} – ${s.name}</option>`).join("")}
+        </select>
+      </label>
+      <label style="flex:1 1 110px;min-width:0">Symbol Colour
+        <select data-service="color" data-row="${i}">
+          <option value="blue">Blue</option>
+          <option value="green" ${color==="green"?"selected":""}>Green</option>
+        </select>
+      </label>
+      ${rows.length>1||code?`<button type="button" class="danger-button" data-remove-service="${i}" aria-label="Remove service symbol ${i+1}">Remove</button>`:""}
+    </div>`).join("")+
+    '<button type="button" class="secondary-button" data-add-service>+ Add Symbol</button>';
+}
+
+function initialRows(d){
+  const rows=serviceStyles(d).map(style=>({code:style.slice(0,3),color:style.slice(4)}));
+  return rows.length?rows:[{code:"",color:"blue"}];
+}
+
+function bindServices(panel,d,handlers){
+  const rows=initialRows(d);
+  const save=()=>handlers.updateDestination(Number(panel.dataset.services),"services",
+    rows.filter(r=>r.code).map(r=>r.code+"-"+r.color));
+  function redraw(i){
+    panel.innerHTML=serviceRows(rows);
+    panel.querySelectorAll('[data-service="code"]')[i]?.focus();
+  }
+  panel.addEventListener("change",({target})=>{
+    const {service,row}=target.dataset;
+    if(service!=="code"&&service!=="color")return;
+    rows[row][service]=target.value;
+    save();
+    if(service==="code"&&rows.length===1)redraw(0);
+  });
+  panel.addEventListener("click",({target})=>{
+    if(target.hasAttribute("data-add-service")){
+      const empty=rows.findIndex(r=>!r.code);
+      if(empty>=0){redraw(empty);return;}
+      rows.push({code:"",color:"blue"});
+      redraw(rows.length-1);
+    }else if(target.hasAttribute("data-remove-service")){
+      const i=Number(target.dataset.removeService);
+      rows.splice(i,1);
+      if(!rows.length)rows.push({code:"",color:"blue"});
+      save();
+      redraw(Math.min(i,rows.length-1));
+    }
+  });
+}
 
 function destinationCard(destination, index, arrows) {
   const showArrow = destination.showArrow !== "no";
@@ -24,86 +81,7 @@ function destinationCard(destination, index, arrows) {
           English destination
           <input data-field="english" data-index="${index}" value="${escapeAttribute(destination.english)}" placeholder="Example: Kuwait City" />
         </label>
-        <label>
-          Picnic area symbol
-          <select data-field="picnic" data-index="${index}">
-            <option value="none">None</option>
-            <option value="538-blue" ${destination.picnic==="538-blue"?"selected":""}>538 – Blue on white</option>
-            <option value="538-green" ${destination.picnic==="538-green"?"selected":""}>538 – Green on white</option>
-          </select>
-        </label>
-        <label>
-          Hospital symbol
-          <select data-field="hospital" data-index="${index}">
-            <option value="none">None</option>
-            <option value="537-blue" ${destination.hospital==="537-blue"?"selected":""}>537 – Blue on white</option>
-            <option value="537-green" ${destination.hospital==="537-green"?"selected":""}>537 – Green on white</option>
-          </select>
-        </label>
-        <label>
-          Refreshments symbol
-          <select data-field="refreshments" data-index="${index}">
-            <option value="none">None</option>
-            <option value="536-blue" ${destination.refreshments==="536-blue"?"selected":""}>536 – Blue on white</option>
-            <option value="536-green" ${destination.refreshments==="536-green"?"selected":""}>536 – Green on white</option>
-          </select>
-        </label>
-        <label>
-          Restaurant symbol
-          <select data-field="restaurant" data-index="${index}">
-            <option value="none">None</option>
-            <option value="535-blue" ${destination.restaurant==="535-blue"?"selected":""}>535 – Blue on white</option>
-            <option value="535-green" ${destination.restaurant==="535-green"?"selected":""}>535 – Green on white</option>
-          </select>
-        </label>
-        <label>
-          Lodging symbol
-          <select data-field="lodging" data-index="${index}">
-            <option value="none">None</option>
-            <option value="534-blue" ${destination.lodging==="534-blue"?"selected":""}>534 – Blue on white</option>
-            <option value="534-green" ${destination.lodging==="534-green"?"selected":""}>534 – Green on white</option>
-          </select>
-        </label>
-        <label>
-          Repair service symbol
-          <select data-field="repair" data-index="${index}">
-            <option value="none">None</option>
-            <option value="533-blue" ${destination.repair==="533-blue"?"selected":""}>533 – Blue on white</option>
-            <option value="533-green" ${destination.repair==="533-green"?"selected":""}>533 – Green on white</option>
-          </select>
-        </label>
-        <label>
-          Fuel station symbol
-          <select data-field="fuel" data-index="${index}">
-            <option value="none">None</option>
-            <option value="532-blue" ${destination.fuel==="532-blue"?"selected":""}>532 – Blue on white</option>
-            <option value="532-green" ${destination.fuel==="532-green"?"selected":""}>532 – Green on white</option>
-          </select>
-        </label>
-        <label>
-          Crescent symbol
-          <select data-field="crescent" data-index="${index}">
-            <option value="none">None</option>
-            <option value="531-blue" ${destination.crescent==="531-blue"?"selected":""}>531 – Blue on white</option>
-            <option value="531-green" ${destination.crescent==="531-green"?"selected":""}>531 – Green on white</option>
-          </select>
-        </label>
-        <label>
-          Mosque symbol
-          <select data-field="mosque" data-index="${index}">
-            <option value="none">None</option>
-            <option value="530-blue" ${destination.mosque==="530-blue"?"selected":""}>530 – Blue on white</option>
-            <option value="530-green" ${destination.mosque==="530-green"?"selected":""}>530 – Green on white</option>
-          </select>
-        </label>
-        <label>
-          Airport symbol
-          <select data-field="airport" data-index="${index}">
-            <option value="none">None</option>
-            <option value="519-blue" ${destination.airport==="519-blue"?"selected":""}>519 – Blue on white</option>
-            <option value="519-green" ${destination.airport==="519-green"?"selected":""}>519 – Green on white</option>
-          </select>
-        </label>
+        <div data-services="${index}" style="grid-column:1/-1;min-width:0">${serviceRows(initialRows(destination))}</div>
         <label>
           Direction marker
           <select data-field="cardinal" data-index="${index}">
@@ -271,6 +249,7 @@ export function renderInputs(root, state, handlers) {
   }
   root.querySelector("#add-destination").addEventListener("click", handlers.addDestination);
 
+  root.querySelectorAll("[data-services]").forEach(panel=>bindServices(panel,state.destinations[Number(panel.dataset.services)],handlers));
   root.querySelectorAll("[data-field]").forEach((input) => {
     const update = (event) => {
       const target = event.target;
@@ -305,7 +284,7 @@ export function renderInputs(root, state, handlers) {
           target.value=state.destinations[index].arrowIncreaseFactor??1;
         }
       });
-    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle" || input.dataset.field === "cardinal" || input.dataset.field === "airport" || input.dataset.field === "mosque" || input.dataset.field === "crescent" || input.dataset.field === "fuel" || input.dataset.field === "repair" || input.dataset.field === "lodging" || input.dataset.field === "restaurant" || input.dataset.field === "refreshments" || input.dataset.field === "hospital" || input.dataset.field === "picnic") {
+    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle" || input.dataset.field === "cardinal") {
       input.addEventListener("change", update);
     } else {
       input.addEventListener("input", update);
