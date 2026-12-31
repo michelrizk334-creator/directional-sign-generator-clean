@@ -1,3 +1,4 @@
+import { airportInk, airportCAD } from "../lib/kuwait519.js";
 import { cardinalFor, cardinalLines, cardinalCAD } from "../lib/kuwaitCardinals.js";
 import { ink513A, lines513A, plate513A, is514, ringCAD514 } from "./kuwait513A.js";
 import { shieldCAD, shieldLines } from "./kuwait512.js";
@@ -127,6 +128,16 @@ export function exportDXF(layout) {
     }else if(element.type==="text"){
       legend(element,element.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
     }else if(element.type==="route"){
+      const planeColor=airportInk(element.routeStyle);
+      if(planeColor){
+        const [face,plane]=airportCAD(element,layout);
+        trueColor=0xffffff;
+        filled([face],"SIGN_ROUTE");
+        trueColor=parseInt(planeColor.slice(1),16);
+        filled([plane],"SIGN_ROUTE");
+        trueColor=null;
+        continue;
+      }
       const c=cardinalFor(element.routeStyle);
       if(c){
         const [face,divider]=cardinalCAD(element,layout);

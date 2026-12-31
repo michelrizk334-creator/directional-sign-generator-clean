@@ -1,3 +1,4 @@
+import { airport, airportInk } from "../lib/kuwait519.js";
 import { cardinalFor, plate } from "../lib/kuwaitCardinals.js";
 import { marker513A, ink513A, is513B, is514 } from "./kuwait513A.js";
 import { shield512 } from "./kuwait512.js";
@@ -53,10 +54,13 @@ export function generateSignLayout(destinations,settings){
     const badgeWidth=route.label?hasSquarePlate?marker513A.side:(is512?shield512.width/xHeightMM:route.widthX+0.5):0;
     const routeHeightX=route.label?hasSquarePlate?marker513A.side:(is512?shield512.height/xHeightMM:L.english.tileHeight):0;
     const cardinal=cardinalFor(destination.cardinal);
-    const routeWidthX=badgeWidth+(cardinal?plate.width+(badgeWidth?plate.gap:0):0);
-    return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
+    const otherWidth=badgeWidth+(cardinal?plate.width+(badgeWidth?plate.gap:0):0);
+    const hasAirport=!!airportInk(destination.airport);
+    const airportOffset=otherWidth+(otherWidth?plate.gap:0);
+    const routeWidthX=hasAirport?airportOffset+airport.side:otherWidth;
+    return {hasAirport,airportOffset,destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
       textSide:destination.textSide==="left"?"left":"right",
-      contentHeightX:Math.max(textHeightX,routeHeightX,cardinal?plate.height:0)};
+      contentHeightX:Math.max(textHeightX,routeHeightX,hasAirport?airport.side:0,cardinal?plate.height:0)};
   }).filter(row=>row.arrow||row.legends.length||row.routeWidthX);
 
   // A visible arrow begins a group; following arrowless destinations on
@@ -188,6 +192,9 @@ export function generateSignLayout(destinations,settings){
         // Preserve route placement beyond an arrow; with no shared arrow,
         // put a route after its city using the normal text-to-numeral gap.
         const routeX=hasText?(size?arrowX+size.widthX+S.textToArrowSpacingX:textX+row.textWidthX+S.textToNumeralSpacingX):textX;
+        if(row.hasAirport)elements.push({id:row.destination.id+"-airport",type:"route",routeStyle:row.destination.airport,
+          label:"Airport",xX:routeX+row.airportOffset,yX:rowY+(row.contentHeightX-airport.side)/2,
+          widthX:airport.side,heightX:airport.side,raisedDepthX});
         if(row.cardinal)elements.push({id:row.destination.id+"-cardinal",type:"route",routeStyle:row.cardinal.key,
           label:row.cardinal.en+" "+row.cardinal.ar,xX:routeX+(row.badgeWidth?row.badgeWidth+plate.gap:0),
           yX:rowY+(row.contentHeightX-plate.height)/2,widthX:plate.width,heightX:plate.height,raisedDepthX});
