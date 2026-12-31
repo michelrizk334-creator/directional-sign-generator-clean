@@ -1,3 +1,4 @@
+import { cardinalFor, plate } from "../lib/kuwaitCardinals.js";
 import { marker513A, ink513A, is513B, is514 } from "./kuwait513A.js";
 import { shield512 } from "./kuwait512.js";
 import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
@@ -49,11 +50,13 @@ export function generateSignLayout(destinations,settings){
     }else if(is513B(destination.routeStyle)){
       if(route.label && !/^[0-9]{3}$/.test(route.label))warnings.add("513B expects three digits, for example 306.");
     }else if(hasSquarePlate && route.label && !/^[0-9]+$/.test(route.label)) warnings.add("513A expects a route number, for example 40.");
-    const routeWidthX=route.label?hasSquarePlate?marker513A.side:(is512?shield512.width/xHeightMM:route.widthX+0.5):0;
+    const badgeWidth=route.label?hasSquarePlate?marker513A.side:(is512?shield512.width/xHeightMM:route.widthX+0.5):0;
     const routeHeightX=route.label?hasSquarePlate?marker513A.side:(is512?shield512.height/xHeightMM:L.english.tileHeight):0;
-    return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,
+    const cardinal=cardinalFor(destination.cardinal);
+    const routeWidthX=badgeWidth+(cardinal?plate.width+(badgeWidth?plate.gap:0):0);
+    return {destination,arrow,size,legends,textWidthX,textHeightX,route,routeWidthX,routeHeightX,badgeWidth,cardinal,
       textSide:destination.textSide==="left"?"left":"right",
-      contentHeightX:Math.max(textHeightX,routeHeightX)};
+      contentHeightX:Math.max(textHeightX,routeHeightX,cardinal?plate.height:0)};
   }).filter(row=>row.arrow||row.legends.length||row.routeWidthX);
 
   // A visible arrow begins a group; following arrowless destinations on
@@ -185,8 +188,11 @@ export function generateSignLayout(destinations,settings){
         // Preserve route placement beyond an arrow; with no shared arrow,
         // put a route after its city using the normal text-to-numeral gap.
         const routeX=hasText?(size?arrowX+size.widthX+S.textToArrowSpacingX:textX+row.textWidthX+S.textToNumeralSpacingX):textX;
-        elements.push({id:row.destination.id+"-route",type:"route",routeStyle:row.destination.routeStyle||"standard",label:row.route.label,words:row.route.words,language:"english",
-          xX:routeX,yX:rowY+(row.contentHeightX-row.routeHeightX)/2,widthX:row.routeWidthX,heightX:row.routeHeightX,
+        if(row.cardinal)elements.push({id:row.destination.id+"-cardinal",type:"route",routeStyle:row.cardinal.key,
+          label:row.cardinal.en+" "+row.cardinal.ar,xX:routeX+(row.badgeWidth?row.badgeWidth+plate.gap:0),
+          yX:rowY+(row.contentHeightX-plate.height)/2,widthX:plate.width,heightX:plate.height,raisedDepthX});
+        if(row.badgeWidth)elements.push({id:row.destination.id+"-route",type:"route",routeStyle:row.destination.routeStyle||"standard",label:row.route.label,words:row.route.words,language:"english",
+          xX:routeX,yX:rowY+(row.contentHeightX-row.routeHeightX)/2,widthX:row.badgeWidth,heightX:row.routeHeightX,
           baselineX:L.english.baselineToTop,fontSizeX:L.english.uppercaseHeight,raisedDepthX});
       }
     }

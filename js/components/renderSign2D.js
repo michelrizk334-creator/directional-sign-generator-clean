@@ -1,3 +1,4 @@
+import { cardinalFor, cardinalLines, plate as compass } from "../lib/kuwaitCardinals.js";
 import { marker513A, ink513A, lines513A, is514, ring514 } from "../lib/kuwait513A.js";
 import { shieldSVG, shieldLines } from "../lib/kuwait512.js";
 import { getSignColor, SIGN_COLORS } from "../data/signColors.js";
@@ -74,6 +75,12 @@ function legend(element){
   }).join("");
 }
 function routeElement(element){
+  const c=cardinalFor(element.routeStyle);
+  if(c){
+    const {xX:x,yX:y}=element;
+    const text=cardinalLines(element,c).map(legend).join("").replaceAll('="white"', '="'+c.ink+'"');
+    return `<g data-route="${c.id}"><rect x="${x}" y="${y}" width="5" height="2" rx="${compass.radius}" fill="white"/><rect x="${x+compass.split}" y="${y}" width="${compass.divider}" height="2" fill="${c.ink}"/>${text}</g>`;
+  }
   const ink=ink513A(element.routeStyle);
   if(ink){
     const plate=`<rect x="${element.xX}" y="${element.yX}" width="${element.widthX}" height="${element.heightX}" rx="${marker513A.radius}" fill="white"/>`;

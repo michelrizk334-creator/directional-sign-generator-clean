@@ -1,3 +1,4 @@
+import { cardinals } from "../lib/kuwaitCardinals.js";
 import { SIGN_SPACING_RULES_X } from "../data/letteringRules.js";
 import { HIGHWAY_CODES, getHighwayCode } from "../data/highwayCodes.js";
 import { arrowPreviewSVG } from "./renderArrowPreview.js";
@@ -22,6 +23,13 @@ function destinationCard(destination, index, arrows) {
         <label>
           English destination
           <input data-field="english" data-index="${index}" value="${escapeAttribute(destination.english)}" placeholder="Example: Kuwait City" />
+        </label>
+        <label>
+          Direction marker
+          <select data-field="cardinal" data-index="${index}">
+            <option value="none">None</option>
+            ${cardinals.map(c=>`<option value="${c.key}" ${destination.cardinal===c.key?"selected":""}>${c.id} – ${c.name} / ${c.ar} – ${c.color}</option>`).join("")}
+          </select>
         </label>
         <label>
           Route marker
@@ -217,7 +225,7 @@ export function renderInputs(root, state, handlers) {
           target.value=state.destinations[index].arrowIncreaseFactor??1;
         }
       });
-    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle") {
+    } else if (input.dataset.field === "textSide" || input.dataset.field === "routeStyle" || input.dataset.field === "cardinal") {
       input.addEventListener("change", update);
     } else {
       input.addEventListener("input", update);

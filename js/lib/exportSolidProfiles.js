@@ -1,5 +1,6 @@
 // 3D recipe: geometry is generated from the same x-based layout and locally
 // selected font glyphs as the preview. No font is needed in the receiving DWG.
+import { cardinalFor, cardinalLines, cardinalCAD } from "../lib/kuwaitCardinals.js";
 import { ink513A, lines513A, plate513A, is514, ringCAD514 } from "./kuwait513A.js";
 import { shieldCAD, shieldLines } from "./kuwait512.js";
 import { arrowPolyline, roundedRectangle } from "./cadGeometry.js";
@@ -179,6 +180,14 @@ export function buildSolidProfiles(layout,fonts=[],canvasFactory=(w,h)=>{const c
     if(e.type==="arrow")add("SIGN_ARROW",white,board,shapes,[arrowPolyline(e,layout)]);
     else if(e.type==="text")legend(e,e.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
     else if(e.type==="route"){
+      const c=cardinalFor(e.routeStyle);
+      if(c){
+        const [face,divider]=cardinalCAD(e,layout),color=c.ink.slice(1);
+        add("SIGN_ROUTE",white,board,shapes,[face]);
+        add("SIGN_ROUTE_DIVIDER",color,board+shapes,letters,[divider]);
+        for(const line of cardinalLines(e,c))legend(line,"SIGN_ROUTE_TEXT",color,board+shapes);
+        continue;
+      }
       const ink=ink513A(e.routeStyle);
       if(ink){
         add("SIGN_ROUTE",white,board,shapes,[plate513A(e,layout)]);

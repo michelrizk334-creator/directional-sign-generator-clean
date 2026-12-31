@@ -1,3 +1,4 @@
+import { cardinalFor, cardinalLines, cardinalCAD } from "../lib/kuwaitCardinals.js";
 import { ink513A, lines513A, plate513A, is514, ringCAD514 } from "./kuwait513A.js";
 import { shieldCAD, shieldLines } from "./kuwait512.js";
 import { DXF_PREFIX, DXF_SUFFIX, MODEL_SPACE_HANDLE } from "../data/dxfTemplate.js";
@@ -126,6 +127,17 @@ export function exportDXF(layout) {
     }else if(element.type==="text"){
       legend(element,element.language==="arabic"?"SIGN_TEXT_AR":"SIGN_TEXT_EN");
     }else if(element.type==="route"){
+      const c=cardinalFor(element.routeStyle);
+      if(c){
+        const [face,divider]=cardinalCAD(element,layout);
+        trueColor=0xffffff;
+        filled([face],"SIGN_ROUTE");
+        trueColor=parseInt(c.ink.slice(1),16);
+        filled([divider],"SIGN_ROUTE");
+        for(const line of cardinalLines(element,c))legend(line,"SIGN_ROUTE");
+        trueColor=null;
+        continue;
+      }
       const ink=ink513A(element.routeStyle);
       if(ink){
         trueColor=0xffffff;
